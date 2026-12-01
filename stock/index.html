@@ -161,6 +161,17 @@
 .fixlist thead th{position:sticky;top:0;z-index:3;background:#fff;box-shadow:0 1px 0 var(--line)}
 @media (max-width:700px){.fixlist{max-height:calc(100vh - 300px)}}
 th.ck,td.ck{text-align:center;width:44px}
+
+/* 掃碼後輸入數量 */
+#scanner .askq{position:absolute;left:0;right:0;bottom:0;background:#fff;color:#1b2b33;border-radius:16px 16px 0 0;padding:16px 16px 20px;box-shadow:0 -8px 24px rgba(0,0,0,.35);z-index:5;display:grid;gap:10px}
+#scanner .askh{display:flex;gap:12px;align-items:center}
+#scanner .askh .thumb,#scanner .askh .noimg{width:64px;height:64px;flex:0 0 64px}
+#scanner .askh b{font-size:17px}
+#scanner .askl{font-size:14px;color:var(--muted)}
+#scanner .askq input{width:100%;font-size:28px;padding:10px 12px;border:2px solid var(--navy);border-radius:12px;text-align:center}
+#scanner .aske{color:var(--red);font-size:14px;min-height:0}
+#scanner .askq .btn{padding:14px;font-size:17px}
+#scanner .ctl .btn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -276,28 +287,31 @@ function drawDots(){
   var d = document.getElementById('dots'); d.innerHTML = '';
   for (var i=0;i<Math.max(6,pin.length);i++){ var s=document.createElement('span'); if(i<pin.length) s.className='on'; d.appendChild(s); }
 }
+var logging = false;
 function doLogin(){
-  document.getElementById('loginErr').textContent = '';
-  call('login',[pin]).then(function(r){
+  if (logging || !pin) return;
+  logging = true;
+  var err = document.getElementById('loginErr'); err.textContent = '登入中…';
+  call('login',[pin, true]).then(function(r){
+    logging = false; err.textContent = '';
     S.token = r.token; S.user = r.user; pin=''; drawDots();
-    try{ sessionStorage.setItem('rdtk', JSON.stringify(r)); }catch(e){}
-    start();
-  }).catch(function(e){ pin=''; drawDots(); document.getElementById('loginErr').textContent = msg(e); });
+    try{ localStorage.setItem('rdtk', JSON.stringify({token:r.token, user:r.user, exp: Date.now() + 9.5*3600*1000})); }catch(e){}
+    if (r.init) { applyInit(r.init); start(true); } else start();
+  }).catch(function(e){ logging = false; pin=''; drawDots(); err.textContent = msg(e); });
 }
 function logout(){
-  try{ sessionStorage.removeItem('rdtk'); }catch(e){}
+  try{ sessionStorage.removeItem('rdtk'); localStorage.removeItem('rdtk'); }catch(e){}
   S.token=null; S.forms={}; document.getElementById('app').classList.add('hidden'); document.getElementById('login').classList.remove('hidden');
   document.getElementById('fab').classList.add('hidden');
 }
 
-function loadInit(){
-  return api('init').then(function(r){
-    S.user = r.user; S.branches = r.branches; S.items = r.items; S.cats = r.cats || []; S.itemMap = {}; S.closeDate = r.closeDate || '';
-    r.items.forEach(function(it){ S.itemMap[it.code] = it; });
-  });
+function applyInit(r){
+  S.user = r.user; S.branches = r.branches; S.items = r.items; S.cats = r.cats || []; S.itemMap = {}; S.closeDate = r.closeDate || '';
+  r.items.forEach(function(it){ S.itemMap[it.code] = it; });
 }
-function start(){
-  loadInit().then(function(){
+function loadInit(){ return api('init').then(applyInit); }
+function start(ready){
+  (ready ? Promise.resolve() : loadInit()).then(function(){
     document.getElementById('login').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     document.getElementById('fab').classList.remove('hidden');
@@ -687,9 +701,8 @@ function vReceive(v){
             if (a.length >= pl.remaining) throw new Error(r.it.name+' 已達未收數量 '+pl.remaining);
             a.push(r.sn); return r.it.name+'｜序號 '+r.sn+'（'+a.length+'/'+pl.remaining+'）';
           }
-          var n = (Number(f.qty[pl.code])||0) + 1;
-          if (n > pl.remaining) throw new Error(r.it.name+' 已達未收數量 '+pl.remaining);
-          f.qty[pl.code] = n; return r.it.name+' 本次 '+n+'/'+pl.remaining;
+          return { ask: { it:r.it, label:'本次收貨數量（未收 '+pl.remaining+'）', value: f.qty[pl.code]!==undefined ? f.qty[pl.code] : '', placeholder: String(pl.remaining),
+            apply:function(q){ if (q > pl.remaining) throw new Error('超過未收數量 '+pl.remaining); f.qty[pl.code] = q; return r.it.name+' 本次 '+q+'/'+pl.remaining; } } };
         } });
     };
     var all = el('button',{class:'btn g'},'全部照未收數量');
@@ -725,7 +738,7 @@ function vCount(v){
   var q = el('input',{placeholder:'搜尋料號或品名'}); q.value=f.head.q||''; q.oninput=function(){ f.head.q=q.value; drawList(); }; liveSearch(q);
   g.appendChild(wrap('盤點廠別',bs)); g.appendChild(wrap('分類',cs)); g.appendChild(wrap('搜尋',q));
   c.appendChild(g);
-  var sb = el('button',{class:'btn y',style:'width:100%;margin-top:12px;padding:16px'},'📷 掃碼盤點（每掃一次 +1）');
+  var sb = el('button',{class:'btn y',style:'width:100%;margin-top:12px;padding:16px'},'📷 掃碼盤點（掃到後輸入數量）');
   sb.onclick = function(){ scanCount(); };
   c.appendChild(sb);
 
@@ -1342,7 +1355,14 @@ function lookup(text){
 }
 function scanInto(kind){
   openScanner({ title:'掃碼加入｜'+FORMS[kind].title, continuous:true,
-    onCode:function(text){ var r = lookup(text); if (!r) throw new Error('查無此碼：'+text); return addLine(kind, r.it, r.sn); },
+    onCode:function(text){
+      var r = lookup(text); if (!r) throw new Error('查無此碼：'+text);
+      var cfg = FORMS[kind], f = getForm(kind);
+      if (r.it.serial && !cfg.noSerial) return addLine(kind, r.it, r.sn);
+      var l = f.lines.filter(function(x){ return x.code===r.it.code; })[0];
+      return { ask: { it:r.it, label:'數量'+(l?'（目前 '+l.qty+'，輸入後取代）':''), value: l ? l.qty : '',
+        apply:function(q){ if (!(q>0)) throw new Error('數量要大於 0'); if (!l) { addLine(kind, r.it); l = f.lines.filter(function(x){ return x.code===r.it.code; })[0]; } l.qty = q; return r.it.name+' 數量 '+q; } } };
+    },
     onClose:function(){ render(); } });
 }
 function scanCount(){
@@ -1357,7 +1377,9 @@ function scanCount(){
         a.push(r.sn); f.counts[code] = a.length;
       } else {
         if (r.it.serial) throw new Error(r.it.name+' 是序號品項，請掃描序號標籤');
-        f.counts[code] = (Number(f.counts[code])||0) + 1;
+        return { ask: { it:r.it, label:'實盤數量'+(f.counts[code]!==undefined?'（已填 '+f.counts[code]+'，輸入後取代）':''),
+          value: f.counts[code]!==undefined ? f.counts[code] : '',
+          apply:function(q){ f.counts[code] = q; return r.it.name + ' → 實盤 ' + q; } } };
       }
       return r.it.name + ' → 實盤 ' + f.counts[code];
     },
@@ -1409,6 +1431,7 @@ function openScanner(o){
     try {
       var r = o.onCode(text);
       if (!SC) return;
+      if (r && r.ask) { beep(true); return askQty(r.ask); }
       say('✔ ' + (r||text), 'ok'); beep(true);
       log.insertBefore(el('div',{}, '✔ '+(r||text)), log.firstChild);
     } catch(e) {
@@ -1418,6 +1441,34 @@ function openScanner(o){
     }
   }
   SC.handle = handle;
+  // 掃到商品後跳出數量框，手動輸入數量再確認；確認或略過後繼續掃
+  function askQty(q){
+    SC.asking = true; SC.busy = true;
+    var box = el('div',{class:'askq'});
+    var hd = el('div',{class:'askh'}); hd.appendChild(photoEl(q.it));
+    var nm = el('div',{}); nm.appendChild(el('b',{},q.it.name)); nm.appendChild(el('div',{class:'code'},q.it.code+(q.it.unit?'｜'+q.it.unit:'')));
+    hd.appendChild(nm); box.appendChild(hd);
+    box.appendChild(el('div',{class:'askl'}, q.label||'數量'));
+    var n = el('input',{type:'number',min:'0',step:'any',inputmode:'decimal',enterkeyhint:'done'});
+    if (q.value!==undefined && q.value!=='') n.value=q.value; if (q.placeholder) n.placeholder=q.placeholder;
+    box.appendChild(n);
+    var e = el('div',{class:'aske'}); box.appendChild(e);
+    var br = el('div',{class:'row',style:'flex-wrap:nowrap'});
+    var cancel = el('button',{class:'btn g',style:'flex:1'},'略過');
+    var ok = el('button',{class:'btn y',style:'flex:2'},'確定');
+    br.appendChild(cancel); br.appendChild(ok); box.appendChild(br);
+    SC.el.appendChild(box);
+    setTimeout(function(){ n.focus(); n.select && n.select(); }, 60);
+    function end(){ if (box.parentNode) box.parentNode.removeChild(box); if (SC) { SC.asking=false; SC.busy=false; SC.last=''; } }
+    cancel.onclick = function(){ end(); say('已略過 '+q.it.name); };
+    ok.onclick = function(){
+      var v = n.value.trim();
+      if (v==='' || isNaN(Number(v)) || Number(v) < 0) { e.textContent='請輸入數量'; n.focus(); return; }
+      try { var t = q.apply(Number(v)); end(); say('✔ '+t, 'ok'); log.insertBefore(el('div',{}, '✔ '+t), log.firstChild); }
+      catch(err){ e.textContent = msg(err); beep(false); n.focus(); }
+    };
+    n.onkeydown = function(ev){ if (ev.key==='Enter') ok.onclick(); };
+  }
   if (o.manualOnly) { setTimeout(function(){ inp.focus(); }, 50); return; }
   if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { say('此裝置不能直接開相機，請按「拍照辨識」或手動輸入', 'err'); return; }
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}, height:{ideal:720}}, audio:false}).then(function(stream){
@@ -1426,9 +1477,9 @@ function openScanner(o){
     var det = ('BarcodeDetector' in window) ? new window.BarcodeDetector({formats:['qr_code','code_128','ean_13']}) : null;
     var cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently:true});
     SC.timer = setInterval(function(){
-      if (!SC || SC.busy || video.readyState < 2) return;
+      if (!SC || SC.busy || SC.asking || video.readyState < 2) return;
       SC.busy = true;
-      var finish = function(t){ if (SC) { SC.busy = false; if (t) handle(t); } };
+      var finish = function(t){ if (SC && !SC.asking) { SC.busy = false; if (t) handle(t); } };
       if (det) {
         det.detect(video).then(function(c){ finish(c[0] && c[0].rawValue); }).catch(function(){ det = null; finish(null); });
       } else {
@@ -1592,7 +1643,10 @@ function toast(m, err){ var t=document.getElementById('toast'); t.textContent=m;
 
 /* 自動登入（同一分頁重新整理時） */
 (function(){
-  try{ var s = JSON.parse(sessionStorage.getItem('rdtk')||'null'); if (s && s.token && !DEMO){ S.token=s.token; S.user=s.user; start(); } }catch(e){}
+  // 10 小時內再開網頁免重新登入；同時先喚醒伺服器
+  var restored = false;
+  try{ var s = JSON.parse(localStorage.getItem('rdtk')||'null'); if (s && s.token && s.exp > Date.now() && !DEMO){ S.token=s.token; S.user=s.user; restored = true; start(); } }catch(e){}
+  if (!restored && !DEMO && (HAS_GAS || REMOTE)) call('ping', []).catch(function(){});
 })();
 
 </script>
