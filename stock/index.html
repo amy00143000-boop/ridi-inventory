@@ -180,13 +180,15 @@ th.ck,td.ck{text-align:center;width:44px}
 .selbar input[placeholder^="作廢原因"]{flex:1;min-width:160px;width:auto}
 .dck{width:20px;height:20px;margin-right:2px}
 </style>
+<script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
 <!-- 登入 -->
 <section id="login">
   <div class="login-box">
     <h1>日帝庫存系統</h1>
-    <p>請輸入個人 PIN 碼</p>
+    <p id="loginTip">請輸入個人 PIN 碼</p>
+    <div id="gbtn" class="hidden" style="display:flex;justify-content:center;min-height:44px;margin:10px 0"></div>
     <div class="pin-dots" id="dots"></div>
     <div class="keypad" id="keypad"></div>
     <div class="login-err" id="loginErr"></div>
@@ -274,6 +276,14 @@ var pin = '';
   });
   drawDots();
   if (DEMO) document.getElementById('demoPin').classList.remove('hidden');
+  if (REMOTE) {
+    // 外部網址：改用 Google 帳號登入，不用 PIN
+    document.getElementById('keypad').classList.add('hidden');
+    document.getElementById('dots').classList.add('hidden');
+    document.getElementById('loginTip').textContent = '請用公司登記的 Google 帳號登入';
+    document.getElementById('gbtn').classList.remove('hidden');
+    gisInit();
+  }
   if (!HAS_GAS && !DEMO && !REMOTE) {
     document.getElementById('keypad').classList.add('hidden');
     document.getElementById('dots').classList.add('hidden');
@@ -283,6 +293,7 @@ var pin = '';
 // 實體鍵盤：數字鍵（含數字鍵盤）輸入、Backspace 刪一碼、Esc 清除、Enter 登入
 document.addEventListener('keydown', function(e){
   if (document.getElementById('login').classList.contains('hidden')) return;
+  if (REMOTE) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key;
   if (/^[0-9]$/.test(k)) { if (pin.length < 8) pin += k; drawDots(); e.preventDefault(); }
@@ -294,20 +305,35 @@ function drawDots(){
   var d = document.getElementById('dots'); d.innerHTML = '';
   for (var i=0;i<Math.max(6,pin.length);i++){ var s=document.createElement('span'); if(i<pin.length) s.className='on'; d.appendChild(s); }
 }
+var GCLIENT = '1578802597-j2fk34mcu5tl440on2qtd052tt3cgiid.apps.googleusercontent.com';
+function gisInit(){
+  if (!(window.google && google.accounts && google.accounts.id)) { setTimeout(gisInit, 150); return; }
+  google.accounts.id.initialize({ client_id: GCLIENT, auto_select: true, cancel_on_tap_outside: false,
+    callback: function(resp){ googleLogin(resp.credential); } });
+  google.accounts.id.renderButton(document.getElementById('gbtn'), { theme:'filled_blue', size:'large', text:'signin_with', shape:'pill', locale:'zh-TW', width: 260 });
+  if (!S.token) google.accounts.id.prompt();
+}
+function googleLogin(cred){
+  if (logging) return; logging = true;
+  var err = document.getElementById('loginErr'); err.textContent = '登入中…';
+  call('loginGoogle',[cred, true]).then(loginDone).catch(function(e){ logging = false; err.textContent = msg(e); });
+}
+function loginDone(r){
+  logging = false; document.getElementById('loginErr').textContent = '';
+  S.token = r.token; S.user = r.user; pin=''; drawDots();
+  try{ localStorage.setItem('rdtk', JSON.stringify({token:r.token, user:r.user, exp: Date.now() + 9.5*3600*1000})); }catch(e){}
+  if (r.init) { applyInit(r.init); start(true); } else start();
+}
 var logging = false;
 function doLogin(){
   if (logging || !pin) return;
   logging = true;
   var err = document.getElementById('loginErr'); err.textContent = '登入中…';
-  call('login',[pin, true]).then(function(r){
-    logging = false; err.textContent = '';
-    S.token = r.token; S.user = r.user; pin=''; drawDots();
-    try{ localStorage.setItem('rdtk', JSON.stringify({token:r.token, user:r.user, exp: Date.now() + 9.5*3600*1000})); }catch(e){}
-    if (r.init) { applyInit(r.init); start(true); } else start();
-  }).catch(function(e){ logging = false; pin=''; drawDots(); err.textContent = msg(e); });
+  call('login',[pin, true]).then(loginDone).catch(function(e){ logging = false; pin=''; drawDots(); err.textContent = msg(e); });
 }
 function logout(){
   try{ sessionStorage.removeItem('rdtk'); localStorage.removeItem('rdtk'); }catch(e){}
+  try{ if (REMOTE && window.google && google.accounts) google.accounts.id.disableAutoSelect(); }catch(e){}
   S.token=null; S.forms={}; document.getElementById('app').classList.add('hidden'); document.getElementById('login').classList.remove('hidden');
   document.getElementById('fab').classList.add('hidden');
 }
