@@ -179,6 +179,52 @@ th.ck,td.ck{text-align:center;width:44px}
 .selbar input:not([type=checkbox]){width:110px;padding:8px;border:1px solid var(--line);border-radius:8px}
 .selbar input[placeholder^="作廢原因"]{flex:1;min-width:160px;width:auto}
 .dck{width:20px;height:20px;margin-right:2px}
+
+/* 儲位 */
+.bintag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#E8F0FE;color:#1F3864;font-size:12px;font-weight:700;white-space:nowrap}
+.locgen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.locgen input{padding:8px;border:1px solid var(--line);border-radius:8px}
+.binname{font-family:Consolas,monospace;font-size:16px;color:var(--navy)}
+.binitem{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+
+/* ===== 手機版：08 高對比現場版（黑黃、大字大按鈕），電腦版維持 01 ===== */
+@media (max-width:700px){
+  :root{--bg:#111111;--card:#1C1C1C;--line:#333333;--text:#FFFFFF;--muted:#BDBDBD;--navy:#FFD400;--navy2:#000000;--yellow:#FFD400;--red:#FF6B6B;--green:#6BD58A}
+  body{font-size:16px}
+  header{background:#000;border-bottom:2px solid #FFD400}
+  header select{background:#111;border-color:#555;color:#fff}
+  header button{border-color:#555}
+  nav{background:#111}
+  nav button{color:#fff;font-size:17px;padding:16px 20px}
+  nav button:hover{background:#1C1C1C}
+  nav button.on{background:#222;color:#FFD400}
+  .kpi,.doc,.sugg,.fixlist thead th{background:#1C1C1C}
+  .kpi.main{background:#FFD400;border-color:#FFD400;color:#111}
+  .kpi.main .l{color:#333}.kpi.main .v{color:#111}
+  label.f input,label.f select,td input,.picker input,.selbar input:not([type=checkbox]),.locgen input,.snbox input,.snbox select,.editbar input{background:#000;color:#fff;border-color:#555}
+  .picker input{border-color:#FFD400}
+  .sugg div:hover,.barline,.thumb,.noimg,.photobig{background:#2A2A2A}
+  .btn{font-size:17px;padding:14px 20px}
+  .btn.s{font-size:14px;padding:10px 14px}
+  .btn.p,.btn.y{background:#FFD400;color:#111}
+  .btn.g,.tag,.chip{background:#2A2A2A;color:#FFD400}
+  .btn.r,.x,.tag.red{background:#3A1A1A;color:#FF8A8A}
+  .tag.green{background:#16301F;color:#6BD58A}
+  .chip button{background:#000}
+  .selbar{background:#1C1C1C}
+  .bintag{background:#FFD400;color:#111}
+  .demo,.editbar{background:#2B2600;border-color:#6B5B00;color:#FFE680}
+  #toast{background:#FFD400;color:#111;font-weight:700}
+  #fab{background:#FFD400;color:#111}
+  #scanner .askq{background:#1C1C1C;color:#fff}
+  #scanner .askq input{background:#000;color:#fff;border-color:#FFD400}
+  /* 首頁大按鈕 */
+  .home{display:grid;gap:14px}
+  .home .scan{border:0;border-radius:12px;background:#FFD400;color:#111;font-size:24px;font-weight:800;padding:22px}
+  .home .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .home .tiles button{border:2px solid #FFD400;background:#1C1C1C;color:#fff;border-radius:12px;font-size:20px;font-weight:700;padding:24px 8px;min-height:84px}
+  .home .who2{color:#BDBDBD;font-size:14px}
+}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -200,7 +246,7 @@ th.ck,td.ck{text-align:center;width:44px}
 <section id="app" class="hidden">
   <header>
     <button id="menuBtn" onclick="menu()" title="選單">☰</button>
-    <div class="brand">日帝<b>庫存</b></div>
+    <div class="brand" onclick="if(window.S&&S.token)go(isPhone()?'home':'dash')" style="cursor:pointer">日帝<b>庫存</b></div>
     <div class="sp"></div>
     <select id="brSel" title="作業廠別"></select>
     <span class="who" id="who"></span>
@@ -232,7 +278,7 @@ var REMOTE = !HAS_GAS && typeof RIDI_API === 'string' && RIDI_API.indexOf('https
 var DEMO = !HAS_GAS && !REMOTE && (typeof Mock !== 'undefined');
 var VIEWS = [
   ['dash','庫存成本'],['po','採購單'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],
-  ['dropship','廠商直寄'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理']
+  ['dropship','廠商直寄'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理'],['loc','儲位管理']
 ];
 
 /* ================= 呼叫後端 ================= */
@@ -339,6 +385,7 @@ function logout(){
 }
 
 function applyInit(r){
+  S.locs = r.locs || {bins:{}, map:{}};
   S.user = r.user; S.branches = r.branches; S.items = r.items; S.cats = r.cats || []; S.itemMap = {}; S.closeDate = r.closeDate || '';
   r.items.forEach(function(it){ S.itemMap[it.code] = it; });
 }
@@ -355,6 +402,7 @@ function start(ready){
     S.branch = myBranches()[0] ? myBranches()[0].code : '';
     sel.onchange = function(){ S.branch = sel.value; render(); };
     var nav = document.getElementById('nav'); nav.innerHTML='';
+    if (isPhone()) { S.view = 'home'; var hb=document.createElement('button'); hb.textContent='首頁'; hb.dataset.v='home'; hb.onclick=function(){ go('home'); }; nav.appendChild(hb); }
     VIEWS.forEach(function(v){
       var b=document.createElement('button'); b.textContent=v[1]; b.dataset.v=v[0];
       b.onclick=function(){ go(v[0]); }; nav.appendChild(b);
@@ -384,7 +432,7 @@ function render(){
   [].forEach.call(document.querySelectorAll('#nav button'), function(b){ b.classList.toggle('on', b.dataset.v===S.view); });
   var v = document.getElementById('view'); v.innerHTML = '';
   ({dash:vDash, po:vPO, receive:vReceive, purchase:vPurchase, sale:vSale, transfer:vTransfer, dropship:vDropship, count:vCount,
-    query:vQuery, docs:vDocs, items:vItems})[S.view](v);
+    query:vQuery, docs:vDocs, items:vItems, loc:vLoc, home:vHome})[S.view](v);
 }
 
 /* ---------- 庫存成本總覽 ---------- */
@@ -777,7 +825,10 @@ function vCount(v){
   uniq(S.items.map(function(i){return i.catName;})).forEach(function(n){ cs.appendChild(el('option',{value:n},n)); });
   cs.value = f.head.cat||''; cs.onchange=function(){ f.head.cat=cs.value; render(); };
   var q = el('input',{placeholder:'搜尋料號或品名'}); q.value=f.head.q||''; q.oninput=function(){ f.head.q=q.value; drawList(); }; liveSearch(q);
-  g.appendChild(wrap('盤點廠別',bs)); g.appendChild(wrap('分類',cs)); g.appendChild(wrap('搜尋',q));
+  var ls = el('select'); ls.appendChild(el('option',{value:''},'全部儲位')); ls.appendChild(el('option',{value:'-'},'未綁儲位'));
+  binsOf(f.head.branch).forEach(function(b){ ls.appendChild(el('option',{value:b.bin},b.bin+(b.note?' '+b.note:''))); });
+  ls.value = f.head.bin||''; ls.onchange=function(){ f.head.bin=ls.value; drawList(); };
+  g.appendChild(wrap('盤點廠別',bs)); g.appendChild(wrap('儲位',ls)); g.appendChild(wrap('分類',cs)); g.appendChild(wrap('搜尋',q));
   c.appendChild(g);
   var sb = el('button',{class:'btn y',style:'width:100%;margin-top:12px;padding:16px'},'📷 掃碼盤點（掃到後輸入數量）');
   sb.onclick = function(){ scanCount(); };
@@ -813,13 +864,15 @@ function vCount(v){
     var kw = (f.head.q||'').toLowerCase();
     var list = S.items.filter(function(it){
       if (f.head.cat && it.catName!==f.head.cat) return false;
-      if (kw && !kwMatch(kw, it.code+' '+it.name)) return false;
+      if (kw && !kwMatch(kw, it.code+' '+it.name+' '+binOf(it.code, f.head.branch))) return false;
+      if (f.head.bin === '-' && binOf(it.code, f.head.branch)) return false;
+      if (f.head.bin && f.head.bin !== '-' && binOf(it.code, f.head.branch) !== f.head.bin) return false;
       return true;
     }).slice(0,200);
     list.forEach(function(it){
       var inp = el('input',{type:'number',min:'0',inputmode:'decimal'}); inp.value = f.counts[it.code]!==undefined ? f.counts[it.code] : '';
       inp.oninput=function(){ if(inp.value==='') delete f.counts[it.code]; else f.counts[it.code]=inp.value; cnt.textContent='已填 '+Object.keys(f.counts).length+' 項'; };
-      tr(t, isMgr()?[itemCell(it), fmtQ(stockAt(it.code,f.head.branch)), inp]:[itemCell(it), inp], isMgr()?[0,1,1]:[0,1]);
+      tr(t, isMgr()?[itemCell(it,null,f.head.branch), fmtQ(stockAt(it.code,f.head.branch)), inp]:[itemCell(it,null,f.head.branch), inp], isMgr()?[0,1,1]:[0,1]);
     });
     if (!list.length) tr(t, isMgr()?['查無品項','','']:['查無品項',''], isMgr()?[0,0,0]:[0,0]);
     box.appendChild(t);
@@ -883,7 +936,7 @@ function vQuery(v){
   var q = el('input',{placeholder:'輸入料號、品名、供應商或序號'}); q.value=f.q;
   q.style.cssText='flex:1;min-width:200px;padding:12px;border:2px solid var(--navy);border-radius:10px';
   var sb = el('button',{class:'btn y scanbtn'},'📷 掃碼查詢');
-  sb.onclick=function(){ openScanner({title:'掃碼查詢', onCode:function(text){ var r=lookup(text); if(!r) throw new Error('查無此碼：'+text); closeScanner(); f.q=r.it.code; render(); showHistory(r.it.code); return r.it.name; }}); };
+  sb.onclick=function(){ openScanner({title:'掃碼查詢', onCode:function(text){ var L=parseLoc(text); if (L) { closeScanner(); f.q=L.bin; render(); return '儲位 '+L.bin; } var r=lookup(text); if(!r) throw new Error('查無此碼：'+text); closeScanner(); f.q=r.it.code; render(); showHistory(r.it.code); return r.it.name; }}); };
   row.appendChild(q); row.appendChild(sb);
   c.appendChild(row);
   var box = el('div',{class:'scroll fixlist',style:'margin-top:10px'}); c.appendChild(box);
@@ -896,7 +949,7 @@ function vQuery(v){
       var it = S.itemMap[s.code]; if(!it) return false;
       if (!kw) return s.total!==0;
       var sns = JSON.stringify((S.stock.serials||{})[s.code]||{});
-      return kwMatch(f.q, it.code+' '+it.name+' '+it.supplier+' '+sns);
+      return kwMatch(f.q, it.code+' '+it.name+' '+it.supplier+' '+sns+' '+binOf(s.code));
     }).slice(0,150).forEach(function(s){
       var cells = [itemCell(S.itemMap[s.code])];
       S.branches.forEach(function(b){ cells.push(s.per[b.code]?fmtQ(s.per[b.code]):'–'); });
@@ -952,7 +1005,7 @@ function vDocs(v){
   g.appendChild(wrap('類型',ks)); g.appendChild(wrap('搜尋',q));
   c.appendChild(g);
   var box = el('div',{style:'margin-top:12px'}); c.appendChild(box);
-  c.appendChild(el('div',{class:'hint'}, isMgr() ? '作廢：紀錄保留、庫存自動回沖。修改：作廢舊單＋開新單。已月結的單據不能修改，作廢時改開沖銷分錄。會造成負庫存的作廢或修改，系統會擋下。' : '作廢與修改限主管或管理員。'));
+  c.appendChild(el('div',{class:'hint'}, isMgr() ? '作廢：紀錄保留、庫存自動回沖。修改：作廢舊單＋開新單。已月結的單據不能修改，作廢時改開沖銷分錄。會造成負庫存的作廢或修改，系統會擋下。' : '自己開的單，送出後 30 分鐘內可以自己修改或作廢（要填原因，主管看得到紀錄）；超過時間或別人開的單請找主管。'));
   if (S.user.role === '管理員') {
     var mc = el('div',{class:'bar',style:'justify-content:flex-start;flex-wrap:wrap'});
     mc.appendChild(el('b',{}, '月結：目前結到 ' + (S.closeDate || '尚未月結')));
@@ -978,9 +1031,9 @@ function vDocs(v){
   var rs = el('input',{placeholder:'作廢原因（必填）'});
   var vb = el('button',{class:'btn r s'},'作廢勾選單據');
   bb.appendChild(allLab); bb.appendChild(sinfo); bb.appendChild(eb); bb.appendChild(rs); bb.appendChild(vb);
-  if (isMgr()) c.insertBefore(bb, box);
+  c.insertBefore(bb, box);
   var cur = [], checks = {};
-  function pickable(d){ return isMgr() && !d.voided && !(d.kind==='count' && d.status==='待核准'); }
+  function pickable(d){ return (isMgr() || d.selfFix) && !d.voided && !(d.kind==='count' && d.status==='待核准'); }
   function sync(){
     var ks = cur.filter(pickable).map(function(d){ return d.no; });
     var n = ks.filter(function(k){ return f.sel[k]; }).length;
@@ -1022,6 +1075,7 @@ function vDocs(v){
           ck.onclick=function(ev){ ev.stopPropagation(); };
           ck.onchange=function(){ if(ck.checked) f.sel[d.no]=1; else delete f.sel[d.no]; sync(); };
           var h = card.querySelector('.dh'); h.insertBefore(ck, h.firstChild);
+          if (d.selfFix) h.appendChild(el('span',{class:'tag'},'可自行更正，剩 '+d.selfFixMin+' 分'));
         }
         box.appendChild(card);
       });
@@ -1046,7 +1100,7 @@ function docCard(d, f){
   var t = table(['類型','品名','數量','單位成本','單價','序號','狀態','備註']);
   d.lines.forEach(function(l){ tr(t,[l.type, (S.itemMap[l.code]?S.itemMap[l.code].name:l.name)+'（'+l.code+'）', signed(l.qty), money(l.unitCost), l.price?money(l.price):'', l.sn, tag(l.status), l.note],[0,0,1,1,1,0,0,0]); });
   b.appendChild(el('div',{class:'scroll'},t));
-  if (isMgr() && !d.voided && !(d.kind==='count' && d.status==='待核准')) {
+  if ((isMgr() || d.selfFix) && !d.voided && !(d.kind==='count' && d.status==='待核准')) {
     var bar = el('div',{class:'bar'});
     if (d.editable) {
       var e = el('button',{class:'btn g'},'修改'); e.onclick=function(ev){ ev.stopPropagation(); editDoc(d); };
@@ -1194,6 +1248,7 @@ function liveSearch(i){
 
 /* ---------- 勾選工具：清單前加勾選框、表頭全選，搭配批次修改數量／刪除 ---------- */
 function checkCol(t, keys, sel, onChange){
+  var real = keys.filter(function(k){ return k!==undefined; });
   var all = el('input',{type:'checkbox',title:'全選'});
   var hc = document.createElement('th'); hc.className='ck'; hc.appendChild(all);
   var hr = t.tHead.rows[0]; hr.insertBefore(hc, hr.cells[0]);
@@ -1205,10 +1260,10 @@ function checkCol(t, keys, sel, onChange){
     ck.onchange = function(){ if (ck.checked) sel[keys[i]]=1; else delete sel[keys[i]]; sync(); };
     td.appendChild(ck); boxes.push(ck);
   });
-  all.onchange = function(){ keys.forEach(function(k){ if (all.checked) sel[k]=1; else delete sel[k]; }); boxes.forEach(function(b){ b.checked=all.checked; }); sync(); };
+  all.onchange = function(){ real.forEach(function(k){ if (all.checked) sel[k]=1; else delete sel[k]; }); boxes.forEach(function(b){ b.checked=all.checked; }); sync(); };
   function sync(){
-    var n = keys.filter(function(k){ return sel[k]; }).length;
-    all.checked = keys.length>0 && n===keys.length; all.indeterminate = n>0 && n<keys.length;
+    var n = real.filter(function(k){ return sel[k]; }).length;
+    all.checked = real.length>0 && n===real.length; all.indeterminate = n>0 && n<real.length;
     if (onChange) onChange(n);
   }
   sync();
@@ -1476,6 +1531,194 @@ function batchLabels(items, serialOnly){
   });
 }
 
+
+
+/* ================= 手機首頁（08 高對比大按鈕） ================= */
+function isPhone(){ return window.matchMedia && window.matchMedia('(max-width:700px)').matches; }
+function vHome(v){
+  var h = el('div',{class:'home'});
+  h.appendChild(el('div',{class:'who2'}, bname(S.branch)+'｜'+S.user.name+'（'+S.user.role+'）'));
+  var sc = el('button',{class:'scan'},'掃碼查詢');
+  sc.onclick=function(){ var f=document.getElementById('fab'); if (f) f.click(); };
+  h.appendChild(sc);
+  var t = el('div',{class:'tiles'});
+  [['count','盤點庫存'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['loc','儲位管理'],['items','商品管理']]
+    .concat(isMgr()?[['dashfull','庫存成本'],['docs','單據']]:[])
+    .forEach(function(x){
+      var b = el('button',{},x[1]);
+      b.onclick=function(){ go(x[0]==='dashfull' ? 'dash' : x[0]); };
+      t.appendChild(b);
+    });
+  h.appendChild(t);
+  v.appendChild(h);
+}
+/* ================= 儲位（WMS） ================= */
+/* 儲位二維碼：LOC|廠別代碼|儲位，例如 LOC|RD1|A-03-2 */
+function binOf(code, br){ var m = (S.locs && S.locs.map[br||S.branch]) || {}; return m[code] || ''; }
+function binsOf(br){ return (S.locs && S.locs.bins[br||S.branch]) || []; }
+function itemsInBin(bin, br){ var m = (S.locs && S.locs.map[br||S.branch]) || {}; return Object.keys(m).filter(function(c){ return m[c]===bin; }); }
+function parseLoc(text){
+  var m = String(text||'').trim().match(/^LOC\|([^|]+)\|(.+)$/i);
+  return m ? { branch: m[1].trim().toUpperCase(), bin: m[2].trim().toUpperCase() } : null;
+}
+function binTag(code, br){ var b = binOf(code, br); return b ? el('span',{class:'bintag'}, '📍'+b) : null; }
+
+function vLoc(v){
+  var br = S.branch, f = S.forms.loc = S.forms.loc || {sel:{}, open:{}, zone:'A', r1:1, r2:5, l1:1, l2:4};
+  if (f.br !== br) { f.sel = {}; f.open = {}; f.br = br; }
+  var mgr = isMgr();
+  var c = card(bname(br)+'｜儲位管理');
+  c.appendChild(el('div',{class:'hint',style:'margin-top:0'},'每個貨架格貼一張儲位二維碼。綁定：先掃儲位，再掃放在那一格的商品。盤點時掃儲位，清單只顯示那一格的商品。上方切換廠別可管理其他廠。'));
+  var top = el('div',{class:'row',style:'margin:10px 0'});
+  var sb = el('button',{class:'btn y scanbtn'},'📷 掃碼綁定（先掃儲位、再掃商品）');
+  sb.onclick = function(){ scanBind(); };
+  top.appendChild(sb); c.appendChild(top);
+
+  if (mgr) {
+    var g = el('div',{class:'locgen'});
+    g.appendChild(el('b',{},'批次新增儲位'));
+    var z = el('input',{placeholder:'區',maxlength:'4'}); z.value=f.zone; z.style.width='70px';
+    var r1 = el('input',{type:'number',min:'1'}); r1.value=f.r1; var r2 = el('input',{type:'number',min:'1'}); r2.value=f.r2;
+    var l1 = el('input',{type:'number',min:'1'}); l1.value=f.l1; var l2 = el('input',{type:'number',min:'1'}); l2.value=f.l2;
+    [r1,r2,l1,l2].forEach(function(x){ x.style.width='64px'; });
+    var pv = el('span',{class:'hint',style:'margin:0'});
+    function gen(){
+      f.zone=z.value.trim().toUpperCase(); f.r1=+r1.value; f.r2=+r2.value; f.l1=+l1.value; f.l2=+l2.value;
+      var out=[]; if (!f.zone || !(f.r1>0) || !(f.r2>=f.r1) || !(f.l1>0) || !(f.l2>=f.l1)) return out;
+      for (var r=f.r1;r<=f.r2;r++) for (var l=f.l1;l<=f.l2;l++) out.push(f.zone+'-'+(r<10?'0':'')+r+'-'+l);
+      return out;
+    }
+    function prev(){ var o=gen(); pv.textContent = o.length ? '共 '+o.length+' 格：'+o[0]+(o.length>1?' … '+o[o.length-1]:'') : '請填寫區、架號、層數'; }
+    [z,r1,r2,l1,l2].forEach(function(x){ x.oninput=prev; });
+    var add = el('button',{class:'btn p s'},'新增');
+    add.onclick=function(){
+      var o=gen(); if(!o.length){ toast('請填寫區、架號、層數',true); return; }
+      add.disabled=true;
+      api('saveLocs',{branch:br, bins:o.map(function(b){return {bin:b};})}).then(function(r){ S.locs=r.locs; toast('新增 '+r.added+' 格'+(r.skipped?'，已存在略過 '+r.skipped+' 格':'')); render(); })
+        .catch(function(e){ add.disabled=false; toast(msg(e),true); });
+    };
+    g.appendChild(el('span',{},'區')); g.appendChild(z);
+    g.appendChild(el('span',{},'架')); g.appendChild(r1); g.appendChild(el('span',{},'到')); g.appendChild(r2);
+    g.appendChild(el('span',{},'層')); g.appendChild(l1); g.appendChild(el('span',{},'到')); g.appendChild(l2);
+    g.appendChild(add); g.appendChild(pv);
+    c.appendChild(g); prev();
+    var g2 = el('div',{class:'locgen'});
+    g2.appendChild(el('b',{},'單格新增'));
+    var one = el('input',{placeholder:'例：B-01-3 或 地板區'}); one.style.width='170px';
+    var note = el('input',{placeholder:'說明（選填）'}); note.style.width='170px';
+    var add1 = el('button',{class:'btn g s'},'新增');
+    add1.onclick=function(){
+      if(!one.value.trim()){ toast('請輸入儲位代碼',true); return; }
+      api('saveLocs',{branch:br, bins:[{bin:one.value, note:note.value}]}).then(function(r){ S.locs=r.locs; toast(r.added?'已新增':'此儲位已存在'); render(); }).catch(function(e){ toast(msg(e),true); });
+    };
+    g2.appendChild(one); g2.appendChild(note); g2.appendChild(add1);
+    c.appendChild(g2);
+  }
+
+  var bins = binsOf(br);
+  var bar = el('div',{class:'selbar',style:'display:flex'});
+  var info = el('b',{},'');
+  var lb = el('button',{class:'btn g s'},'🏷 下載勾選的儲位標籤');
+  lb.onclick=function(){ var k=Object.keys(f.sel); if(!k.length){ toast('請先勾選儲位',true); return; } binLabels(br, bins.filter(function(b){ return f.sel[b.bin]; })); };
+  bar.appendChild(info); bar.appendChild(lb);
+  if (mgr) {
+    var db = el('button',{class:'btn r s'},'刪除勾選儲位');
+    db.onclick=function(){
+      var k=Object.keys(f.sel); if(!k.length){ toast('請先勾選儲位',true); return; }
+      var n=0; k.forEach(function(b){ n+=itemsInBin(b,br).length; });
+      if (db.dataset.ok!=='1'){ db.dataset.ok='1'; db.textContent='再按一次確認刪除 '+k.length+' 格'+(n?'（解除 '+n+' 項綁定）':''); setTimeout(function(){ db.dataset.ok=''; db.textContent='刪除勾選儲位'; },5000); return; }
+      db.disabled=true;
+      api('deleteLocs',{branch:br, bins:k}).then(function(r){ S.locs=r.locs; f.sel={}; toast('已刪除 '+r.deleted+' 格'); render(); }).catch(function(e){ db.disabled=false; toast(msg(e),true); });
+    };
+    bar.appendChild(db);
+  }
+  c.appendChild(bar);
+
+  var t = table(['儲位','說明','商品','']);
+  bins.forEach(function(b){
+    var codes = itemsInBin(b.bin, br);
+    var names = codes.slice(0,3).map(function(cd){ return S.itemMap[cd] ? S.itemMap[cd].name : cd; }).join('、') + (codes.length>3?' 等 '+codes.length+' 項':'');
+    var tg = el('button',{class:'btn g s'}, codes.length ? '查看 '+codes.length+' 項' : '空');
+    var r = tr(t,[el('b',{class:'binname'},b.bin), b.note||'', names||'–', tg],[0,0,0,0]);
+    var dr = t.tBodies[0].insertRow(); dr.className = f.open[b.bin] ? '' : 'hidden';
+    var td = dr.insertCell(); td.colSpan = 4;
+    tg.onclick=function(){ f.open[b.bin]=!f.open[b.bin]; dr.classList.toggle('hidden'); };
+    codes.forEach(function(cd){
+      var it = S.itemMap[cd] || {code:cd, name:cd};
+      var row = el('div',{class:'binitem'}); row.appendChild(itemCell(it, stockAt(cd, br)));
+      var x = el('button',{class:'x',title:'解除綁定'},'✕');
+      x.onclick=function(){ api('unbindLoc',{branch:br, codes:[cd]}).then(function(rr){ S.locs=rr.locs; toast('已解除 '+it.name); render(); }).catch(function(e){ toast(msg(e),true); }); };
+      row.appendChild(x); td.appendChild(row);
+    });
+    if (!codes.length) td.appendChild(el('div',{class:'empty'},'這一格還沒有綁定商品'));
+  });
+  // 勾選欄：只對儲位列（明細列不算）
+  var keys = [];
+  [].forEach.call(t.tBodies[0].rows, function(r, i){ keys.push(i%2===0 ? bins[i/2].bin : undefined); });
+  if (bins.length) checkCol(t, keys, f.sel, function(n){ info.textContent='已勾選 '+n+' 格｜共 '+bins.length+' 格'; });
+  else { info.textContent='尚未建立儲位'; tr(t,[mgr?'請用上方「批次新增儲位」建立，例如 A 區 1–5 架、每架 1–4 層':'尚未建立儲位，請主管新增','','',''],[0,0,0,0]); }
+  c.appendChild(el('div',{class:'scroll fixlist'},t));
+
+  var unb = S.items.filter(function(it){ return it.status!=='停用' && stockAt(it.code, br) > 0 && !binOf(it.code, br); });
+  c.appendChild(el('div',{class:'hint'}, '本廠有庫存但還沒綁儲位：'+unb.length+' 項'+(unb.length?'（'+unb.slice(0,8).map(function(it){return it.name;}).join('、')+(unb.length>8?'…':'')+'）':'')));
+  v.appendChild(c);
+}
+
+/** 掃碼綁定：掃儲位設定目前格位，接著掃商品就綁到這一格 */
+function scanBind(){
+  var cur = '';
+  openScanner({ title:'掃碼綁定儲位｜'+bname(S.branch), continuous:true,
+    hint:'先掃貨架上的儲位標籤，再掃這一格的商品標籤；換格時再掃下一個儲位。',
+    onCode:function(text){
+      var L = parseLoc(text);
+      if (L) {
+        if (L.branch !== S.branch) throw new Error('這是 '+bname(L.branch)+' 的儲位，請先切換廠別');
+        if (!binsOf().some(function(b){ return b.bin===L.bin; })) throw new Error('儲位 '+L.bin+' 不存在，請先新增');
+        cur = L.bin; return '目前儲位 '+cur+'（已有 '+itemsInBin(cur).length+' 項），請掃商品';
+      }
+      var r = lookup(text); if (!r) throw new Error('查無此碼：'+text);
+      if (!cur) throw new Error('請先掃儲位標籤');
+      var old = binOf(r.it.code), bin = cur;
+      if (old === bin) return r.it.name+' 已在 '+bin;
+      api('bindLoc',{branch:S.branch, bin:bin, codes:[r.it.code]}).then(function(res){ S.locs=res.locs; })
+        .catch(function(e){ toast(r.it.name+' 綁定失敗：'+msg(e), true); });
+      return r.it.name+(old?'：'+old+' → '+bin:' → '+bin);
+    },
+    onClose:function(){ if (S.view==='loc') render(); }
+  });
+}
+
+/** 儲位標籤：A4 每頁 3×8 張，大字儲位碼＋二維碼 */
+function drawBinLabel(ctx, x0, y0, w, h, br, bin, note){
+  ctx.save(); ctx.translate(x0, y0);
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.strokeStyle='#9aa3b2'; ctx.lineWidth=2; ctx.strokeRect(1,1,w-2,h-2);
+  var qr = qrcode(0,'M'); qr.addData('LOC|'+br+'|'+bin, 'Byte'); qr.make();
+  var n = qr.getModuleCount(), size = h-24, cell = Math.floor(size/(n+2)), off = 12 + Math.floor((size - cell*(n+2))/2);
+  ctx.fillStyle='#000';
+  for (var r=0;r<n;r++) for (var c=0;c<n;c++) if (qr.isDark(r,c)) ctx.fillRect(off+(c+1)*cell, off+(r+1)*cell, cell, cell);
+  var tx = size + 26, tw = w - tx - 12;
+  ctx.textBaseline='top'; ctx.fillStyle='#8a93a6'; ctx.font='bold 20px "Noto Sans TC",sans-serif';
+  ctx.fillText('儲位｜'+bname(br), tx, 16);
+  var fs = 64; ctx.font='bold '+fs+'px Consolas,"Noto Sans TC",monospace';
+  while (ctx.measureText(bin).width > tw && fs > 26) { fs -= 4; ctx.font='bold '+fs+'px Consolas,"Noto Sans TC",monospace'; }
+  ctx.fillStyle='#1F3864'; ctx.fillText(bin, tx, 46);
+  if (note) { ctx.fillStyle='#333'; ctx.font='20px "Noto Sans TC",sans-serif'; ctx.fillText(wrapText(ctx, note, tw, 1)[0]||'', tx, 46+fs+10); }
+  ctx.restore();
+}
+function binLabels(br, list){
+  if (!list.length) return;
+  var per = 24, pages = Math.ceil(list.length/per), W=380, H=200;
+  for (var p=0;p<pages;p++){
+    var cv=document.createElement('canvas'); cv.width=1240; cv.height=1754;
+    var ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,1240,1754);
+    for (var i=0;i<per;i++){
+      var k=p*per+i; if(k>=list.length) break;
+      drawBinLabel(ctx, 40+(i%3)*(W+20), 40+Math.floor(i/3)*(H+12), W, H, br, list[k].bin, list[k].note);
+    }
+    saveCanvas(cv, '儲位標籤_'+bname(br)+'_第'+(p+1)+'頁.png');
+  }
+  toast('完成 '+list.length+' 張儲位標籤，共 '+pages+' 頁（A4）');
+}
 /* ================= 掃碼 ================= */
 /** 解析掃到的內容：新標籤「料號|序號」、舊系統「RD-xxxx | 品名」、或直接是序號 */
 function lookup(text){
@@ -1509,7 +1752,15 @@ function scanInto(kind){
 function scanCount(){
   var f = getForm('count');
   openScanner({ title:'掃碼盤點｜'+bname(f.head.branch), continuous:true,
+    hint:'可先掃貨架上的儲位標籤，清單只顯示那一格的商品，再逐一掃商品輸入數量。',
     onCode:function(text){
+      var L = parseLoc(text);
+      if (L) {
+        if (L.branch !== f.head.branch) throw new Error('這是 '+bname(L.branch)+' 的儲位，目前盤點 '+bname(f.head.branch));
+        f.head.bin = L.bin;
+        var inBin = itemsInBin(L.bin, f.head.branch), left = inBin.filter(function(c){ return f.counts[c]===undefined; });
+        return '儲位 '+L.bin+'：'+inBin.length+' 項，尚未盤 '+left.length+' 項';
+      }
       var r = lookup(text); if (!r) throw new Error('查無此碼：'+text);
       var code = r.it.code;
       if (r.sn) {
@@ -1744,9 +1995,10 @@ function photoEl(it){
   };
   return img;
 }
-function itemCell(it, stock){
+function itemCell(it, stock, br){
   var d = el('div'); d.appendChild(photoEl(it)); d.appendChild(document.createTextNode(it ? it.name : '')); d.appendChild(el('br'));
   d.appendChild(el('span',{class:'code'}, (it?it.code:'') + (it&&it.unit?'｜'+it.unit:'') + (stock!==null&&stock!==undefined?'｜現存 '+fmtQ(stock):'')));
+  var bt = it && it.code ? binTag(it.code, br) : null; if (bt) d.appendChild(bt);
   return d;
 }
 function card(title){ var c = el('div',{class:'card'}); c.appendChild(el('h2',{},title)); return c; }
