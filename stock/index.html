@@ -172,6 +172,13 @@ th.ck,td.ck{text-align:center;width:44px}
 #scanner .aske{color:var(--red);font-size:14px;min-height:0}
 #scanner .askq .btn{padding:14px;font-size:17px}
 #scanner .ctl .btn{white-space:nowrap}
+
+/* 勾選批次操作列 */
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#F4F6F9;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0}
+.selbar.hidden{display:none!important}
+.selbar input:not([type=checkbox]){width:110px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.selbar input[placeholder^="作廢原因"]{flex:1;min-width:160px;width:auto}
+.dck{width:20px;height:20px;margin-right:2px}
 </style>
 </head>
 <body>
@@ -490,6 +497,14 @@ function docForm(v, kind, cfg){
     if (cfg.amountKey) total += q*(Number(l[cfg.amountKey])||0);
   });
   if (!f.lines.length) { var r=t.tBodies[0].insertRow(); var td=r.insertCell(); td.colSpan=cols.length; td.className='empty'; td.textContent='用上方搜尋或掃碼加入品項'; }
+  f.selL = f.selL || {};
+  var lineKeys = f.lines.map(function(l){ return l.code; });
+  Object.keys(f.selL).forEach(function(k){ if (lineKeys.indexOf(k)<0) delete f.selL[k]; });
+  var sbar = selBar('項',
+    function(q){ f.lines.forEach(function(l){ var it=S.itemMap[l.code]||{}; if (f.selL[l.code] && !(it.serial && !cfg.noSerial)) l.qty=q; }); render(); },
+    function(){ f.lines = f.lines.filter(function(l){ return !f.selL[l.code]; }); f.selL={}; render(); });
+  if (f.lines.length) checkCol(t, lineKeys, f.selL, sbar.update);
+  c.appendChild(sbar.el);
   c.appendChild(el('div',{class:'scroll'},t));
   var bar = el('div',{class:'bar'});
   bar.appendChild(el('div',{class:'total'}, cfg.amountKey ? (cfg.amountLabel+' '+money(total)) : ('共 '+f.lines.length+' 項')));
@@ -754,6 +769,14 @@ function vCount(v){
       var x = el('button',{class:'x'},'✕'); x.onclick=function(){ delete f.counts[code]; delete f.sns[code]; render(); };
       tr(t0,[ic, inp, x],[0,1,0]);
     });
+    f.selC = f.selC || {};
+    var ckeys = done.filter(function(code){ return !!S.itemMap[code]; });
+    Object.keys(f.selC).forEach(function(k){ if (ckeys.indexOf(k)<0) delete f.selC[k]; });
+    var cbar = selBar('項',
+      function(q){ ckeys.forEach(function(code){ if (f.selC[code] && !(f.sns[code]||[]).length) f.counts[code]=q; }); render(); },
+      function(){ ckeys.forEach(function(code){ if (f.selC[code]) { delete f.counts[code]; delete f.sns[code]; } }); f.selC={}; render(); });
+    checkCol(t0, ckeys, f.selC, cbar.update);
+    c.appendChild(cbar.el);
     c.appendChild(el('div',{class:'scroll',style:'margin-top:12px'},t0));
   }
 
@@ -920,12 +943,63 @@ function vDocs(v){
     c.insertBefore(mc, box);
   }
   v.appendChild(c);
+  // 主管：勾選單據，批次作廢或修改
+  f.sel = {};
+  var bb = el('div',{class:'selbar',style:'display:flex'});
+  var allck = el('input',{type:'checkbox',title:'全選'}), allLab = el('label',{class:'cb'}); allLab.appendChild(allck); allLab.appendChild(document.createTextNode('全選'));
+  var sinfo = el('span',{class:'hint',style:'margin:0'},'已勾選 0 張');
+  var eb = el('button',{class:'btn g s'},'修改勾選單據');
+  var rs = el('input',{placeholder:'作廢原因（必填）'});
+  var vb = el('button',{class:'btn r s'},'作廢勾選單據');
+  bb.appendChild(allLab); bb.appendChild(sinfo); bb.appendChild(eb); bb.appendChild(rs); bb.appendChild(vb);
+  if (isMgr()) c.insertBefore(bb, box);
+  var cur = [], checks = {};
+  function pickable(d){ return isMgr() && !d.voided && !(d.kind==='count' && d.status==='待核准'); }
+  function sync(){
+    var ks = cur.filter(pickable).map(function(d){ return d.no; });
+    var n = ks.filter(function(k){ return f.sel[k]; }).length;
+    allck.checked = ks.length>0 && n===ks.length; allck.indeterminate = n>0 && n<ks.length;
+    sinfo.textContent = '已勾選 '+n+' 張';
+  }
+  allck.onchange=function(){ cur.filter(pickable).forEach(function(d){ if(allck.checked) f.sel[d.no]=1; else delete f.sel[d.no]; if(checks[d.no]) checks[d.no].checked=allck.checked; }); sync(); };
+  eb.onclick=function(){
+    var ds = cur.filter(function(d){ return f.sel[d.no]; });
+    if (ds.length!==1) { toast('修改一次只能勾選 1 張單據', true); return; }
+    if (!ds[0].editable) { toast(ds[0].no+' 不能修改（已月結或類型不支援），請改用作廢', true); return; }
+    editDoc(ds[0]);
+  };
+  vb.onclick=function(){
+    var ds = cur.filter(function(d){ return f.sel[d.no]; });
+    if (!ds.length) { toast('請先勾選單據', true); return; }
+    if (!rs.value.trim()) { toast('請輸入作廢原因', true); rs.focus(); return; }
+    if (vb.dataset.ok!=='1') { vb.dataset.ok='1'; vb.textContent='再按一次確認作廢 '+ds.length+' 張'; setTimeout(function(){ vb.dataset.ok=''; vb.textContent='作廢勾選單據'; },5000); return; }
+    vb.disabled=true; vb.dataset.ok='';
+    var okN=0, errs=[], reason=rs.value.trim();
+    // 依時間由新到舊逐張作廢，避免先作廢進貨造成後面出貨變負庫存
+    ds.reduce(function(p, d){
+      return p.then(function(){ return api('void',{no:d.no, reason:reason, requestId:rid()}).then(function(){ okN++; }).catch(function(e){ errs.push(d.no+'：'+msg(e)); }); });
+    }, Promise.resolve()).then(function(){
+      vb.disabled=false; vb.textContent='作廢勾選單據';
+      toast('已作廢 '+okN+' 張'+(errs.length?'；失敗 '+errs.length+' 張：'+errs.join('；'):''), !!errs.length);
+      f.sel={}; refresh().then(load);
+    });
+  };
   function load(){
     box.innerHTML=''; box.appendChild(el('div',{class:'empty'},'讀取中…'));
     api('docs',{kind:f.kind, q:f.q, limit:80}).then(function(list){
-      box.innerHTML='';
+      box.innerHTML=''; cur=list; checks={}; f.sel={};
       if (!list.length) box.appendChild(el('div',{class:'empty'},'查無單據'));
-      list.forEach(function(d){ box.appendChild(docCard(d, f)); });
+      list.forEach(function(d){
+        var card = docCard(d, f);
+        if (pickable(d)) {
+          var ck = el('input',{type:'checkbox',class:'dck'}); checks[d.no]=ck;
+          ck.onclick=function(ev){ ev.stopPropagation(); };
+          ck.onchange=function(){ if(ck.checked) f.sel[d.no]=1; else delete f.sel[d.no]; sync(); };
+          var h = card.querySelector('.dh'); h.insertBefore(ck, h.firstChild);
+        }
+        box.appendChild(card);
+      });
+      sync();
     }).catch(function(e){ box.innerHTML=''; toast(msg(e),true); });
   }
   load();
@@ -1090,6 +1164,47 @@ function liveSearch(i){
   ['compositionend','keyup','change','search'].forEach(function(e){ i.addEventListener(e,function(){ setTimeout(fire,0); }); });
   var o=i.oninput; if(o) i.oninput=function(){ last=i.value; return o.apply(this,arguments); };
   return i;
+}
+
+/* ---------- 勾選工具：清單前加勾選框、表頭全選，搭配批次修改數量／刪除 ---------- */
+function checkCol(t, keys, sel, onChange){
+  var all = el('input',{type:'checkbox',title:'全選'});
+  var hc = document.createElement('th'); hc.className='ck'; hc.appendChild(all);
+  var hr = t.tHead.rows[0]; hr.insertBefore(hc, hr.cells[0]);
+  var boxes = [];
+  [].forEach.call(t.tBodies[0].rows, function(r, i){
+    var td = document.createElement('td'); td.className='ck'; r.insertBefore(td, r.cells[0]);
+    if (keys[i]===undefined) { if (r.cells.length===2 && r.cells[1].colSpan>1) { r.cells[1].colSpan += 1; r.removeChild(td); } return; }
+    var ck = el('input',{type:'checkbox'}); ck.checked = !!sel[keys[i]];
+    ck.onchange = function(){ if (ck.checked) sel[keys[i]]=1; else delete sel[keys[i]]; sync(); };
+    td.appendChild(ck); boxes.push(ck);
+  });
+  all.onchange = function(){ keys.forEach(function(k){ if (all.checked) sel[k]=1; else delete sel[k]; }); boxes.forEach(function(b){ b.checked=all.checked; }); sync(); };
+  function sync(){
+    var n = keys.filter(function(k){ return sel[k]; }).length;
+    all.checked = keys.length>0 && n===keys.length; all.indeterminate = n>0 && n<keys.length;
+    if (onChange) onChange(n);
+  }
+  sync();
+}
+/** 勾選後的批次操作列：數量改為 N、刪除勾選 */
+function selBar(label, onSetQty, onDelete){
+  var bar = el('div',{class:'selbar hidden'});
+  var info = el('b',{}); bar.appendChild(info);
+  if (onSetQty) {
+    var q = el('input',{type:'number',min:'0',step:'any',inputmode:'decimal',placeholder:'數量'});
+    var ap = el('button',{class:'btn g s'},'套用');
+    ap.onclick=function(){ if (q.value==='' || Number(q.value)<0) { toast('請輸入數量', true); q.focus(); return; } onSetQty(Number(q.value)); };
+    q.onkeydown=function(e){ if (e.key==='Enter') ap.onclick(); };
+    bar.appendChild(el('span',{},'數量改為')); bar.appendChild(q); bar.appendChild(ap);
+  }
+  var del = el('button',{class:'btn r s'},'刪除勾選');
+  del.onclick=function(){
+    if (del.dataset.ok!=='1') { del.dataset.ok='1'; del.textContent='再按一次確認刪除'; setTimeout(function(){ del.dataset.ok=''; del.textContent='刪除勾選'; },4000); return; }
+    onDelete();
+  };
+  bar.appendChild(del);
+  return { el: bar, update: function(n){ bar.classList.toggle('hidden', !n); info.textContent = '已勾選 '+n+' '+label; } };
 }
 /* 搜尋：全形轉半形、不分大小寫、忽略空白；多個關鍵字用空白分開，全部符合才列出 */
 function normKw(s){ s=String(s||''); try{ s=s.normalize('NFKC'); }catch(e){} return s.toLowerCase().replace(/[×]/g,'x'); }
