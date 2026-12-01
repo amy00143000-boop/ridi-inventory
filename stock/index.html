@@ -2100,7 +2100,8 @@ function table(cols){
 }
 function tr(t, cells, num){
   var r = t.tBodies[0].insertRow();
-  cells.forEach(function(c,i){ var td=r.insertCell(); if(num&&num[i]) td.className='n'; if(c instanceof Node) td.appendChild(c); else td.textContent = c===undefined||c===null?'':c; });
+  var hr = t.tHead && t.tHead.rows[0], hs = hr && hr.cells.length===cells.length;
+  cells.forEach(function(c,i){ var td=r.insertCell(); if(num&&num[i]) { td.className='n'; if (hs) hr.cells[i].classList.add('n'); } if(c instanceof Node) td.appendChild(c); else td.textContent = c===undefined||c===null?'':c; });
   return r;
 }
 function el(tag, attrs, child){
