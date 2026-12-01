@@ -763,10 +763,10 @@ function poListCard(mgrView){
       var left = P.lines.filter(function(l){ return Number(l.remaining)>0; });
       c.appendChild(el('div',{class:'hint'},'沒到的貨，廠商確定不會再送時才按。按了之後：已收的照算庫存，沒到的不再等，這張單從「到貨點收」清單移除。'));
       var bar = el('div',{class:'bar'});
-      var rs = el('input',{placeholder:'為什麼不收了？（例：廠商缺貨不送）'}); rs.style.cssText='flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:8px';
+      var rs = el('input',{placeholder:'未到貨原因（例：廠商缺貨不送）'}); rs.style.cssText='flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:8px';
       var b = el('button',{class:'btn g'},'沒到的不收了');
       b.onclick=function(){
-        if (!rs.value.trim()) { toast('請先填寫不收的原因', true); return; }
+        if (!rs.value.trim()) { toast('請先填寫未到貨原因', true); return; }
         if (!b.dataset.ok) {
           b.dataset.ok = '1';
           b.textContent = '確定不收：'+left.map(function(l){ return (S.itemMap[l.code]||{name:l.name}).name+' '+fmtQ(l.remaining); }).join('、');
