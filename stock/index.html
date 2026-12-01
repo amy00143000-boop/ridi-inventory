@@ -252,6 +252,29 @@ input.rcvq{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px
 .qtbl .qh2{font-size:11px;font-weight:400;opacity:.75}
 .qtbl th:first-child,.qtbl td:first-child{min-width:340px}
 @media (max-width:700px){.qtbl th:first-child,.qtbl td:first-child{min-width:220px}}
+
+.linet td.ctr,.linet th{text-align:center;vertical-align:middle}
+.linet th:nth-child(2){text-align:left}
+.linet input.rcvq.wide{width:120px}
+.linet .btn.del{color:#C62828;padding:8px 14px}
+@media (max-width:700px){.linet .snlist{min-width:160px}.linet input.rcvq{width:64px}.linet input.rcvq.wide{width:90px}}
+@media (max-width:700px){
+  .linet thead th:nth-child(n+3){display:none}
+  .linet thead th:nth-child(2)::after{content:"（勾選全部）";font-weight:400}
+  .linet td.ck{padding:0!important;text-align:center;width:auto!important;min-width:0!important}
+  .linet tr{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto auto;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+  .linet td{border:0!important;padding:6px 2px}
+  .linet td.sncell{grid-column:2/-1;order:99;padding-top:0}
+  .linet td.sncell.none{display:none}
+  .linet .btn.del{padding:8px 10px}
+}
+@media (max-width:700px){
+  .linet .noimg,.linet img.thumb{display:none}
+  .linet td:nth-child(2){text-align:left;font-size:14px;line-height:1.3}
+  .linet input.rcvq{width:52px;padding:8px 4px}
+  .linet input.rcvq.wide{width:76px}
+  .linet .btn.del{padding:8px 8px;font-size:13px}
+}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -523,23 +546,30 @@ function autoSupplier_(f, cfg, it){
   if (all.indexOf(cur) < 0) return '｜注意：此品項主要供應商是 '+all.join('、');
   return '';
 }
+/** 序號品：序號格數跟著數量走 */
+function syncSlots_(l){
+  var n = Math.max(0, Math.floor(Number(l.qty)||0));
+  l.serials = (l.serials||[]).slice(0, n);
+  while (l.serials.length < n) l.serials.push('');
+}
 /** 掃碼或挑選後加入單據；有序號就加到序號清單 */
 function addLine(kind, it, sn){
   var f = getForm(kind), cfg = FORMS[kind];
   var ser = it.serial && !cfg.noSerial;
   var l = f.lines.filter(function(x){ return x.code===it.code; })[0];
   if (!l) {
-    l = {code:it.code, qty: ser ? 0 : 1, serials:[], price: cfg.defaultPrice?cfg.defaultPrice(it):'', cost: cfg.defaultCost?cfg.defaultCost(it):''};
+    l = {code:it.code, qty: 1, serials: ser && !sn ? [''] : [], price: cfg.defaultPrice?cfg.defaultPrice(it):'', cost: cfg.defaultCost?cfg.defaultCost(it):''};
     f.lines.push(l);
     if (sn && ser) l.serials.push(sn), l.qty = l.serials.length;
     return it.name + (sn ? '｜序號 '+sn : '') + ' 已加入' + autoSupplier_(f, cfg, it);
   }
   if (sn && ser) {
     if (l.serials.indexOf(sn) >= 0) throw new Error('序號 '+sn+' 已經掃過');
-    l.serials.push(sn); l.qty = l.serials.length;
+    var gap = l.serials.indexOf('');
+    if (gap >= 0) l.serials[gap] = sn; else { l.serials.push(sn); l.qty = l.serials.length; }
     return it.name + '｜序號 '+sn+'，共 '+l.qty;
   }
-  if (ser) throw new Error(it.name+' 是序號品項，請掃描序號標籤或輸入序號');
+  if (ser) { l.qty = (Number(l.qty)||0) + 1; syncSlots_(l); return it.name + ' 數量 ' + l.qty + '，請填設備序號'; }
   l.qty = (Number(l.qty)||0) + 1;
   return it.name + ' 數量 ' + l.qty;
 }
@@ -590,21 +620,28 @@ function docForm(v, kind, cfg){
   c.appendChild(pr);
 
   var outBranch = cfg.showStock ? f.head[cfg.showStock] : null;
-  var cols = ['品名','數量'].concat(cfg.cols.map(function(x){return x.label;})).concat(['']);
+  var hasSer = f.lines.some(function(l){ var it = S.itemMap[l.code]||{}; return it.serial && !cfg.noSerial; });
+  var cols = ['品名','數量'].concat(cfg.cols.map(function(x){return x.label;})).concat(hasSer?['設備序號']:[]).concat(['刪除']);
   var t = table(cols);
+  t.classList.add('linet');
   var total = 0;
   f.lines.forEach(function(l, idx){
     var it = S.itemMap[l.code] || {code:l.code, name:l.code};
     var cell = itemCell(it, cfg.showStock ? stockAt(l.code, outBranch) : null);
     var ser = it.serial && !cfg.noSerial;
-    if (ser) cell.appendChild(serialEditor(l, cfg.serialFrom ? f.head[cfg.serialFrom] : null));
-    var qtyCell = ser ? el('b',{}, String(l.serials.length)) : numIn(l,'qty');
+    if (ser) syncSlots_(l);
+    var qtyCell = numIn(l,'qty'); qtyCell.classList.add('rcvq');
+    if (ser) { qtyCell.step='1'; qtyCell.inputMode='numeric'; }
     var cells = [cell, qtyCell];
-    cfg.cols.forEach(function(cc){ cells.push(numIn(l, cc.key)); });
-    var x = el('button',{class:'x',title:'移除'},'✕'); x.onclick=function(){ f.lines.splice(idx,1); render(); };
+    cfg.cols.forEach(function(cc){ var ni = numIn(l, cc.key); ni.classList.add('rcvq','wide'); cells.push(ni); });
+    var snIdx = -1;
+    if (hasSer) { snIdx = cells.length; cells.push(ser ? serialSlots(l, cfg.serialFrom ? f.head[cfg.serialFrom] : null) : el('span',{class:'hint',style:'margin:0'},'不需序號')); }
+    var x = el('button',{class:'btn g del'},'刪除'); x.onclick=function(){ f.lines.splice(idx,1); render(); };
     cells.push(x);
-    tr(t, cells, cells.map(function(_,i){return i>0 && i<cells.length-1 ? 1:0;}));
-    var q = ser ? l.serials.length : (Number(l.qty)||0);
+    var rr = tr(t, cells, cells.map(function(){ return 0; }));
+    for (var ci=1; ci<cells.length; ci++) rr.cells[ci].classList.add('ctr');
+    if (snIdx > 0) { rr.cells[snIdx].classList.add('sncell'); if (!ser) rr.cells[snIdx].classList.add('none'); }
+    var q = Number(l.qty)||0;
     if (cfg.amountKey) total += q*(Number(l[cfg.amountKey])||0);
   });
   if (!f.lines.length) { var r=t.tBodies[0].insertRow(); var td=r.insertCell(); td.colSpan=cols.length; td.className='empty'; td.textContent='用上方搜尋或掃碼加入品項'; }
@@ -612,7 +649,7 @@ function docForm(v, kind, cfg){
   var lineKeys = f.lines.map(function(l){ return l.code; });
   Object.keys(f.selL).forEach(function(k){ if (lineKeys.indexOf(k)<0) delete f.selL[k]; });
   var sbar = selBar('項',
-    function(q){ f.lines.forEach(function(l){ var it=S.itemMap[l.code]||{}; if (f.selL[l.code] && !(it.serial && !cfg.noSerial)) l.qty=q; }); render(); },
+    function(q){ f.lines.forEach(function(l){ var it=S.itemMap[l.code]||{}; if (f.selL[l.code]) { l.qty=q; if (it.serial && !cfg.noSerial) syncSlots_(l); } }); render(); },
     function(){ f.lines = f.lines.filter(function(l){ return !f.selL[l.code]; }); f.selL={}; render(); });
   if (f.lines.length) checkCol(t, lineKeys, f.selL, sbar.update);
   c.appendChild(sbar.el);
@@ -622,6 +659,17 @@ function docForm(v, kind, cfg){
   var clr = el('button',{class:'btn g'},'清空'); clr.onclick=function(){ newForm(kind); render(); };
   var ok = el('button',{class:'btn p'}, f.editOf ? '確認修改' : cfg.submit);
   ok.onclick = function(){
+    for (var li=0; li<f.lines.length; li++) {
+      var L = f.lines[li], LI = S.itemMap[L.code] || {name:L.code};
+      if (!(Number(L.qty) > 0)) { toast(LI.name+'：請輸入數量', true); return; }
+      if (LI.serial && !cfg.noSerial) {
+        syncSlots_(L);
+        var miss = L.serials.filter(function(x){ return !String(x).trim(); }).length;
+        if (miss) { toast(LI.name+'：還有 '+miss+' 台沒填設備序號', true); return; }
+        var seen = {}, dup = L.serials.filter(function(x){ if (seen[x]) return true; seen[x]=1; return false; });
+        if (dup.length) { toast(LI.name+'：設備序號重複 '+dup[0], true); return; }
+      }
+    }
     var payload = cfg.build(f);
     payload.lines = f.lines.map(function(l){
       var it = S.itemMap[l.code] || {};
@@ -646,6 +694,24 @@ function docForm(v, kind, cfg){
   v.appendChild(c);
 }
 
+/** 序號格：數量幾台就幾格，手動輸入；出庫／調撥可從該廠庫存序號挑選 */
+function serialSlots(l, fromBranch){
+  var box = el('div',{class:'snlist'});
+  var dl = null;
+  if (fromBranch) {
+    var have = ((S.stock && S.stock.serials[l.code]) || {})[fromBranch] || [];
+    dl = el('datalist',{id:'dl_'+l.code}); have.forEach(function(s){ dl.appendChild(el('option',{value:s})); });
+    box.appendChild(dl);
+  }
+  l.serials.forEach(function(s, i){
+    var si = el('input',{placeholder:'第 '+(i+1)+' 台設備序號'});
+    if (dl) si.setAttribute('list', dl.id);
+    si.value = s || '';
+    si.oninput = function(){ l.serials[i] = si.value.trim(); };
+    box.appendChild(si);
+  });
+  return box;
+}
 /** 序號清單：手動輸入、從現有庫存挑選、移除 */
 function serialEditor(l, fromBranch){
   var box = el('div',{class:'snbox'});
