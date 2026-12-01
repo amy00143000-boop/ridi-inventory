@@ -141,7 +141,7 @@
   nav button:hover{background:#F4F6F9}
   nav button.on{background:#EEF2F8;color:var(--navy);border-left-color:var(--yellow)}
   #app main{margin-left:170px;max-width:none}
-  #app main > *{max-width:1100px;margin-left:auto;margin-right:auto}
+  #app main > *{max-width:1250px;margin-left:auto;margin-right:auto}
   #menuBtn{display:none}
   @media (max-width:700px){
     #menuBtn{display:block;font-size:22px;padding:4px 10px;line-height:1}
@@ -245,6 +245,13 @@ input.rcvq{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px
   .rcvt input.rcvq{width:68px}
   .rcvt .snlist{max-width:none;min-width:0}
 }
+
+.qtbl th{white-space:nowrap;vertical-align:bottom;padding-left:14px;padding-right:10px}
+.qtbl td.n{padding-left:14px;padding-right:10px;white-space:nowrap}
+.qtbl .qh1{font-weight:700}
+.qtbl .qh2{font-size:11px;font-weight:400;opacity:.75}
+.qtbl th:first-child,.qtbl td:first-child{min-width:340px}
+@media (max-width:700px){.qtbl th:first-child,.qtbl td:first-child{min-width:220px}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -1034,6 +1041,17 @@ function vQuery(v){
     var kw = normKw(f.q).trim();
     var cols = ['品名'].concat(S.branches.map(function(b){return b.name.replace(/廠$/,'');})).concat(['合計','平均成本','最新進價','庫存成本']);
     var t = table(cols);
+    t.classList.add('qtbl');
+    // 廠別欄標題：短名一行，括號說明放第二行小字，避免擠成多行
+    S.branches.forEach(function(b, i){
+      var th = t.tHead.rows[0].cells[i+1]; if (!th) return;
+      var nm = b.name.replace(/^總廠[－-]/,'').replace(/廠$/,'');
+      var m = nm.match(/^(.*?)[（(](.*)[）)]$/);
+      th.textContent = '';
+      th.appendChild(el('div',{class:'qh1'}, m ? m[1] : nm));
+      if (m) th.appendChild(el('div',{class:'qh2'}, m[2]));
+      th.title = b.code+'｜'+b.name;
+    });
     S.stock.stock.filter(function(s){
       var it = S.itemMap[s.code]; if(!it) return false;
       if (!kw) return s.total!==0;
