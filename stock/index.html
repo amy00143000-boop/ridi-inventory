@@ -160,6 +160,7 @@
 .fixlist{max-height:calc(100vh - 250px);min-height:280px;overflow:auto;border-top:1px solid var(--line)}
 .fixlist thead th{position:sticky;top:0;z-index:3;background:#fff;box-shadow:0 1px 0 var(--line)}
 @media (max-width:700px){.fixlist{max-height:calc(100vh - 300px)}}
+th.ck,td.ck{text-align:center;width:44px}
 </style>
 </head>
 <body>
@@ -1016,7 +1017,9 @@ function vItems(v){
   var selInfo = el('span',{class:'hint',style:'margin:0'});
   var lbtn = el('button',{class:'btn g s'},'🏷 批次下載標籤');
   lbtn.onclick=function(){ var codes=Object.keys(f.sel); if(!codes.length){ toast('請先勾選商品',true); return; } batchLabels(codes.map(function(k){ return itemFrom(f,k); }).filter(Boolean)); };
-  bb.appendChild(lbtn); bb.appendChild(selInfo);
+  var clr = el('button',{class:'btn g s hidden'},'清除勾選');
+  clr.onclick=function(){ f.sel={}; draw(); };
+  bb.appendChild(lbtn); bb.appendChild(clr); bb.appendChild(selInfo);
   c.appendChild(bb);
   var box = el('div',{class:'scroll fixlist',style:'margin-top:8px'}); c.appendChild(box);
   v.appendChild(c);
@@ -1030,12 +1033,25 @@ function vItems(v){
       if (f.cat && it.cat!==f.cat) return false;
       return kwMatch(f.q, it.code+' '+it.name+' '+it.supplier);
     });
-    selInfo.textContent = '已勾選 '+Object.keys(f.sel).length+' 項｜'+(f.list?'':'（商品清單載入中）')+'找到 '+list.length+' 項';
     var cols = ['','品名','分類','單位'].concat(isMgr()?['參考成本']:[]).concat(['狀態','']);
     var t = table(cols);
+    // 表頭「全選」：勾選／取消目前篩選出來的全部品項（含超過 300 筆未顯示的部分）
+    var all = el('input',{type:'checkbox',title:'全選目前清單'});
+    var hc = t.tHead.rows[0].cells[0]; hc.className='ck'; hc.appendChild(all);
+    function info(){
+      var n = list.filter(function(it){ return f.sel[it.code]; }).length;
+      all.checked = list.length>0 && n===list.length; all.indeterminate = n>0 && n<list.length;
+      selInfo.textContent = '已勾選 '+Object.keys(f.sel).length+' 項｜'+(f.list?'':'（商品清單載入中）')+'找到 '+list.length+' 項'+(list.length>300?'（顯示前 300 項）':'');
+      clr.classList.toggle('hidden', !Object.keys(f.sel).length);
+    }
+    all.onchange=function(){
+      list.forEach(function(it){ if(all.checked) f.sel[it.code]=1; else delete f.sel[it.code]; });
+      [].forEach.call(t.tBodies[0].querySelectorAll('td.ck input'), function(x){ x.checked=all.checked; });
+      info();
+    };
     list.slice(0,300).forEach(function(it){
       var ck = el('input',{type:'checkbox'}); ck.checked=!!f.sel[it.code];
-      ck.onchange=function(){ if(ck.checked) f.sel[it.code]=1; else delete f.sel[it.code]; selInfo.textContent='已勾選 '+Object.keys(f.sel).length+' 項'; };
+      ck.onchange=function(){ if(ck.checked) f.sel[it.code]=1; else delete f.sel[it.code]; info(); };
       var ic = itemCell(it); if (it.serial) ic.appendChild(el('span',{class:'tag',style:'margin-left:6px'},'序號'));
       var eb = el('button',{class:'btn g s'}, isMgr()?'編輯':'照片／標籤');
       eb.onclick=function(){ f.edit=copyItem(it); render(); window.scrollTo(0,0); };
@@ -1044,6 +1060,7 @@ function vItems(v){
       r.cells[0].className='ck';
     });
     if (!list.length) tr(t, cols.map(function(_,i){return i===1?'查無商品':'';}), cols.map(function(){return 0;}));
+    info();
     box.appendChild(t);
     if (list.length>300) box.appendChild(el('div',{class:'hint'},'只顯示前 300 筆，請用搜尋縮小範圍。'));
   }
