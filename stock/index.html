@@ -225,6 +225,10 @@ th.ck,td.ck{text-align:center;width:44px}
   .home .tiles button{border:2px solid #FFD400;background:#1C1C1C;color:#fff;border-radius:12px;font-size:20px;font-weight:700;padding:24px 8px;min-height:84px}
   .home .who2{color:#BDBDBD;font-size:14px}
 }
+
+.snlist{display:grid;gap:6px;min-width:200px}
+.snlist input{padding:8px;border:1px solid var(--line);border-radius:8px;font-family:Consolas,monospace}
+@media (max-width:700px){.snlist input{background:#000;color:#fff;border-color:#555}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -746,7 +750,7 @@ function poListCard(mgrView){
 function vReceive(v){
   var list = (S.stock && S.stock.openPO) || [];
   var head = card('到貨點收');
-  head.appendChild(el('div',{class:'hint',style:'margin-top:0'},'廠商送到本廠的貨，照實際點到的數量填寫（序號品逐台掃序號），按「確認收貨」才會入庫。可以分批收，沒到的部分留著下次收。'));
+  head.appendChild(el('div',{class:'hint',style:'margin-top:0'},'步驟：① 勾選到貨的品項 ② 手動輸入到貨數量 ③ 序號品逐台手動輸入序號（也可掃碼） ④ 按「確認收貨」核對明細 ⑤ 按「確定入庫」。可以分批收，沒到的部分留著下次收。'));
   if (!list.length) head.appendChild(el('div',{class:'empty'},'目前沒有要點收的採購單'));
   v.appendChild(head);
   S.forms.recv = S.forms.recv || {};
@@ -754,33 +758,48 @@ function vReceive(v){
     var f = S.forms.recv[P.no] = S.forms.recv[P.no] || { requestId: rid(), qty:{}, sns:{} };
     var c = card(P.no+'｜'+P.supplier+' → '+bname(P.branch));
     c.appendChild(el('div',{class:'hint',style:'margin-top:0'},'開單 '+P.time+'｜'+P.by+(P.note?'｜'+P.note:'')));
-    var t = table(['品名','訂購','已收','未收','本次收貨']);
+    // 每一行：勾選「到貨」→ 手動輸入到貨數量；序號品再逐台手動輸入序號（也可用掃碼帶入）
+    f.on = f.on || {};
+    var t = table(['品名','訂購','已收','未收','到貨數量','序號']);
+    var keys = [];
     P.lines.forEach(function(l){
       var it = S.itemMap[l.code] || {code:l.code, name:l.name};
-      var ic = itemCell(it);
-      var inCell;
+      var qCell = '', sCell = '';
       if (l.remaining <= 0) {
-        inCell = el('span',{class:'tag green'},'已收齊');
-      } else if (it.serial) {
-        // 序號品：先手動填到貨台數，再逐台輸入或掃序號；兩者要一致才能入庫
-        var sl = f.sns[l.code] = f.sns[l.code] || [];
-        var line = { code:l.code, serials: sl, qty: sl.length };
-        ic.appendChild(serialEditor(line, null));
-        inCell = el('div',{});
-        var qn = el('input',{type:'number',min:'0',step:'1',inputmode:'numeric'});
-        qn.value = f.qty[l.code]!==undefined ? f.qty[l.code] : ''; qn.placeholder = String(l.remaining);
-        var st = el('div',{class:'hint',style:'margin:2px 0 0;text-align:right'});
-        var upd = function(){ var n=Number(qn.value)||0; st.textContent = n ? ('序號 '+sl.length+' / '+n+(sl.length<n?'，還缺 '+(n-sl.length)+' 個':sl.length>n?'，多了 '+(sl.length-n)+' 個':' ✓')) : '序號 '+sl.length; };
-        qn.oninput = function(){ f.qty[l.code] = qn.value; upd(); };
-        upd(); inCell.appendChild(qn); inCell.appendChild(st);
+        qCell = el('span',{class:'tag green'},'已收齊'); keys.push(undefined);
       } else {
-        inCell = el('input',{type:'number',min:'0',step:'any',inputmode:'decimal'});
-        inCell.value = f.qty[l.code]!==undefined ? f.qty[l.code] : '';
-        inCell.placeholder = String(l.remaining);
-        inCell.oninput = function(){ f.qty[l.code] = inCell.value; };
+        keys.push(l.code);
+        var on = !!f.on[l.code];
+        if (on) {
+          var qn = el('input',{type:'number',min:'0',step:it.serial?'1':'any',inputmode:it.serial?'numeric':'decimal',placeholder:'手動輸入'});
+          if (f.qty[l.code]===undefined) f.qty[l.code] = l.remaining;
+          qn.value = f.qty[l.code];
+          qn.onchange = function(){ f.qty[l.code] = qn.value; if (it.serial) render(); };
+          qn.oninput = function(){ f.qty[l.code] = qn.value; };
+          qCell = qn;
+          if (it.serial) {
+            var n = Math.max(0, Math.floor(Number(f.qty[l.code])||0));
+            var sl = f.sns[l.code] = f.sns[l.code] || [];
+            sl.length = Math.min(sl.length, n);
+            sCell = el('div',{class:'snlist'});
+            for (var i=0;i<n;i++) (function(i){
+              var si = el('input',{placeholder:'第 '+(i+1)+' 台序號（手動輸入）'});
+              si.value = sl[i] || '';
+              si.oninput = function(){ sl[i] = si.value.trim(); };
+              sCell.appendChild(si);
+            })(i);
+          } else sCell = el('span',{class:'hint',style:'margin:0'},'不需序號');
+        } else {
+          qCell = el('span',{class:'hint',style:'margin:0'},'勾選後輸入');
+          sCell = it.serial ? el('span',{class:'hint',style:'margin:0'},'序號品') : '';
+        }
       }
-      tr(t,[ic, fmtQ(l.ordered), fmtQ(l.received), fmtQ(l.remaining), inCell],[0,1,1,1,1]);
+      tr(t,[itemCell(it), fmtQ(l.ordered), fmtQ(l.received), fmtQ(l.remaining), qCell, sCell],[0,1,1,1,1,0]);
     });
+    checkCol(t, keys, f.on, null);
+    t.tHead.rows[0].cells[0].appendChild(el('div',{style:'font-size:11px'},'到貨'));
+    // 勾選或取消要重畫輸入格
+    [].forEach.call(t.querySelectorAll('th.ck input, td.ck input'), function(x){ x.addEventListener('change', function(){ setTimeout(render, 0); }); });
     c.appendChild(el('div',{class:'scroll'},t));
     var bar = el('div',{class:'bar'});
     var sc = el('button',{class:'btn y'},'📷 掃碼點收');
@@ -794,30 +813,37 @@ function vReceive(v){
             if (!r.sn) throw new Error(r.it.name+' 是序號品項，請掃序號標籤或手動輸入序號');
             var a = f.sns[pl.code] = f.sns[pl.code] || [];
             if (a.indexOf(r.sn)>=0) throw new Error('序號 '+r.sn+' 已掃過');
+            a = a.filter(Boolean); f.sns[pl.code] = a;
             if (a.length >= pl.remaining) throw new Error(r.it.name+' 已達未收數量 '+pl.remaining);
-            a.push(r.sn); return r.it.name+'｜序號 '+r.sn+'（'+a.length+'/'+pl.remaining+'）';
+            a.push(r.sn); f.on[pl.code] = 1; f.qty[pl.code] = a.length; return r.it.name+'｜序號 '+r.sn+'（'+a.length+'/'+pl.remaining+'）';
           }
           return { ask: { it:r.it, label:'本次收貨數量（未收 '+pl.remaining+'）', value: f.qty[pl.code]!==undefined ? f.qty[pl.code] : '', placeholder: String(pl.remaining),
-            apply:function(q){ if (q > pl.remaining) throw new Error('超過未收數量 '+pl.remaining); f.qty[pl.code] = q; return r.it.name+' 本次 '+q+'/'+pl.remaining; } } };
+            apply:function(q){ if (q > pl.remaining) throw new Error('超過未收數量 '+pl.remaining); f.qty[pl.code] = q; f.on[pl.code] = 1; return r.it.name+' 本次 '+q+'/'+pl.remaining; } } };
         } });
     };
-    var all = el('button',{class:'btn g'},'全部照未收數量');
-    all.onclick=function(){ P.lines.forEach(function(l){ var it=S.itemMap[l.code]||{}; if(!it.serial) f.qty[l.code]=l.remaining; }); render(); };
+    var all = el('button',{class:'btn g'},'全部到貨（照未收數量）');
+    all.onclick=function(){ P.lines.forEach(function(l){ if (l.remaining>0) { f.on[l.code]=1; f.qty[l.code]=l.remaining; } }); render(); };
     var ok = el('button',{class:'btn p'},'確認收貨');
     var sum = el('div',{class:'editbar hidden',style:'margin-top:10px'});
     ok.onclick=function(){
       var bad = [];
       var lines = P.lines.map(function(l){
-        var it = S.itemMap[l.code] || {}, sns = f.sns[l.code]||[], q = Number(f.qty[l.code])||0;
+        if (!f.on[l.code]) return {qty:0};
+        var it = S.itemMap[l.code] || {}, q = Number(f.qty[l.code])||0;
+        var sns = (f.sns[l.code]||[]).slice(0, q).map(function(x){ return String(x||'').trim(); });
+        if (q > l.remaining) bad.push(l.name+'：到貨 '+q+' 超過未收 '+l.remaining);
         if (it.serial) {
-          if (q && q !== sns.length) bad.push(l.name+'：到貨 '+q+' 台，序號只有 '+sns.length+' 個');
-          return {code:l.code, name:l.name, qty:sns.length, serials:sns, unit:it.unit||''};
+          var miss = 0; for (var i=0;i<q;i++) if (!sns[i]) miss++;
+          if (miss) bad.push(l.name+'：還有 '+miss+' 台沒填序號');
+          var dup = sns.filter(function(x,i){ return x && sns.indexOf(x)!==i; });
+          if (dup.length) bad.push(l.name+'：序號重複 '+dup.join('、'));
+          return {code:l.code, name:l.name, qty:q, serials:sns, unit:it.unit||''};
         }
         if (q > l.remaining) bad.push(l.name+'：本次 '+q+' 超過未收 '+l.remaining);
         return {code:l.code, name:l.name, qty:q, serials:[], unit:it.unit||''};
       }).filter(function(x){ return x.qty>0; });
       if (bad.length) { toast(bad.join('；'), true); return; }
-      if (!lines.length) { toast('請輸入本次到貨數量', true); return; }
+      if (!lines.length) { toast('請先勾選到貨的品項並輸入數量', true); return; }
       // 第一次按：列出本次到貨明細請確認；第二次按才入庫
       if (ok.dataset.ok !== '1') {
         ok.dataset.ok = '1'; ok.textContent = '確定入庫';
