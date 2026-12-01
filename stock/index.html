@@ -226,9 +226,25 @@ th.ck,td.ck{text-align:center;width:44px}
   .home .who2{color:#BDBDBD;font-size:14px}
 }
 
-.snlist{display:grid;gap:6px;min-width:200px}
+.snlist{display:grid;gap:6px;min-width:220px;max-width:280px;margin:0 auto}
+.snlist input{width:100%;box-sizing:border-box}
+.snlist input,input.rcvq{text-align:center}
+input.rcvq{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px}
 .snlist input{padding:8px;border:1px solid var(--line);border-radius:8px;font-family:Consolas,monospace}
 @media (max-width:700px){.snlist input{background:#000;color:#fff;border-color:#555}}
+
+.rcvt td.ctr,.rcvt th{text-align:center;vertical-align:middle}
+.rcvt th:nth-child(2){text-align:left}
+@media (max-width:700px){
+  .rcvt th:nth-child(3),.rcvt th:nth-child(4),.rcvt th:nth-child(7),.rcvt td:nth-child(3),.rcvt td:nth-child(4){display:none}
+  .rcvt tr{display:grid;grid-template-columns:40px 1fr 40px 76px;align-items:center;border-bottom:1px solid var(--line)}
+  .rcvt th,.rcvt td{border:0!important;padding:6px 4px}
+  .rcvt td.ck,.rcvt th.ck{padding:0;text-align:center}
+  .rcvt td:nth-child(7){grid-column:2/-1;padding-top:0}
+  .rcvt td:nth-child(7):empty{display:none}
+  .rcvt input.rcvq{width:68px}
+  .rcvt .snlist{max-width:none;min-width:0}
+}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -490,6 +506,16 @@ function newForm(kind){
 }
 function getForm(kind){ return S.forms[kind] || newForm(kind); }
 
+/** 加入品項時自動帶入主檔的主要供應商；已手動填寫不覆蓋，廠商不同時提醒 */
+function autoSupplier_(f, cfg, it){
+  if (!cfg.head || !cfg.head.some(function(h){ return h.key==='supplier'; })) return '';
+  var all = String(it.supplier||'').split(/[、,，;；]/).map(function(x){ return x.trim(); }).filter(String);
+  if (!all.length) return '';
+  var sup = all[0], cur = String(f.head.supplier||'').trim();
+  if (!cur || (f.supAuto && f.lines.length===1)) { f.head.supplier = sup; f.supAuto = true; return '｜廠商自動帶入 '+sup; }
+  if (all.indexOf(cur) < 0) return '｜注意：此品項主要供應商是 '+all.join('、');
+  return '';
+}
 /** 掃碼或挑選後加入單據；有序號就加到序號清單 */
 function addLine(kind, it, sn){
   var f = getForm(kind), cfg = FORMS[kind];
@@ -499,7 +525,7 @@ function addLine(kind, it, sn){
     l = {code:it.code, qty: ser ? 0 : 1, serials:[], price: cfg.defaultPrice?cfg.defaultPrice(it):'', cost: cfg.defaultCost?cfg.defaultCost(it):''};
     f.lines.push(l);
     if (sn && ser) l.serials.push(sn), l.qty = l.serials.length;
-    return it.name + (sn ? '｜序號 '+sn : '') + ' 已加入';
+    return it.name + (sn ? '｜序號 '+sn : '') + ' 已加入' + autoSupplier_(f, cfg, it);
   }
   if (sn && ser) {
     if (l.serials.indexOf(sn) >= 0) throw new Error('序號 '+sn+' 已經掃過');
@@ -542,7 +568,7 @@ function docForm(v, kind, cfg){
       inp.onchange = function(){ f.head[h.key] = inp.value; render(); };
     } else {
       inp = el('input',{placeholder:h.ph||''}); inp.value = f.head[h.key]||'';
-      inp.oninput = function(){ f.head[h.key] = inp.value; };
+      inp.oninput = function(){ f.head[h.key] = inp.value; if (h.key==='supplier') f.supAuto = false; };
     }
     lab.appendChild(inp); g.appendChild(lab);
   });
@@ -761,6 +787,7 @@ function vReceive(v){
     // 每一行：勾選「到貨」→ 手動輸入到貨數量；序號品再逐台手動輸入序號（也可用掃碼帶入）
     f.on = f.on || {};
     var t = table(['品名','訂購','已收','未收','到貨數量','序號']);
+    t.classList.add('rcvt');
     var keys = [];
     P.lines.forEach(function(l){
       var it = S.itemMap[l.code] || {code:l.code, name:l.name};
@@ -771,7 +798,7 @@ function vReceive(v){
         keys.push(l.code);
         var on = !!f.on[l.code];
         if (on) {
-          var qn = el('input',{type:'number',min:'0',step:it.serial?'1':'any',inputmode:it.serial?'numeric':'decimal',placeholder:'手動輸入'});
+          var qn = el('input',{class:'rcvq',type:'number',min:'0',step:it.serial?'1':'any',inputmode:it.serial?'numeric':'decimal',placeholder:'手動輸入'});
           if (f.qty[l.code]===undefined) f.qty[l.code] = l.remaining;
           qn.value = f.qty[l.code];
           qn.onchange = function(){ f.qty[l.code] = qn.value; if (it.serial) render(); };
@@ -783,7 +810,7 @@ function vReceive(v){
             sl.length = Math.min(sl.length, n);
             sCell = el('div',{class:'snlist'});
             for (var i=0;i<n;i++) (function(i){
-              var si = el('input',{placeholder:'第 '+(i+1)+' 台序號（手動輸入）'});
+              var si = el('input',{placeholder:'第 '+(i+1)+' 台設備序號'});
               si.value = sl[i] || '';
               si.oninput = function(){ sl[i] = si.value.trim(); };
               sCell.appendChild(si);
@@ -794,7 +821,8 @@ function vReceive(v){
           sCell = it.serial ? el('span',{class:'hint',style:'margin:0'},'序號品') : '';
         }
       }
-      tr(t,[itemCell(it), fmtQ(l.ordered), fmtQ(l.received), fmtQ(l.remaining), qCell, sCell],[0,1,1,1,1,0]);
+      var rr = tr(t,[itemCell(it), fmtQ(l.ordered), fmtQ(l.received), fmtQ(l.remaining), qCell, sCell],[0,0,0,0,0,0]);
+      for (var ci=1; ci<6; ci++) rr.cells[ci].classList.add('ctr');
     });
     checkCol(t, keys, f.on, null);
     t.tHead.rows[0].cells[0].appendChild(el('div',{style:'font-size:11px'},'到貨'));
