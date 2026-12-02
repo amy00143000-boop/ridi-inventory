@@ -352,6 +352,97 @@ canvas.signpad{width:100%;height:170px;border:2px dashed var(--line);border-radi
 .btn.rvok{font-size:17px;padding:14px 26px}
 .blk-dark .rvblk{color:inherit}
 @media (max-width:700px){.rvlist{max-width:none}.rvqb{width:52px}}
+
+
+.trwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.trleft{flex:1 1 440px;min-width:0}.trright{flex:1 1 520px;min-width:0}
+.trleft>.card,.trright>.card{margin-top:0}
+.trcard{border:2px solid #E3E8F1;border-radius:14px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.trcard.on{border-color:#F5C518;background:#FFFCF0}
+.trhd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.trt{font-size:20px;font-weight:900}.trs{font-size:13px;color:#5A6476}
+.trtag{background:#FFF6D6;color:#8A6A00;border-radius:999px;padding:6px 14px;font-weight:700}
+.trrecv{display:flex;flex-direction:column;gap:12px}
+.trlist{display:flex;flex-direction:column}
+.trli{display:flex;gap:12px;align-items:center;border-top:1px solid #EEF1F6;padding:12px 0}
+.trq{font-size:22px;font-weight:900;color:#1F3864;white-space:nowrap}
+.trrecv .signbox{margin:0}
+.trrecv>label input{font-family:inherit;font-size:16px;padding:12px 14px;border:2px solid #C9D2E1;border-radius:10px;box-sizing:border-box;width:100%}
+@media (max-width:700px){.trq{color:#F5C518}.trcard.on{background:transparent}.trhd{flex-direction:column}.trrecv>label input{background:#000;color:#fff;border-color:#555}}
+.p4wrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.p4left{flex:1 1 300px;max-width:360px;display:flex;flex-direction:column;gap:14px}
+.p4left>.card{margin:0}
+.p4right{flex:999 1 560px;min-width:0;margin:0!important;display:flex;flex-direction:column;gap:12px}
+.p4sup{background:#1F3864;color:#fff;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.p4lbl{font-size:14px;font-weight:700;opacity:.8}
+.p4supin{background:transparent!important;border:0!important;border-bottom:2px dashed rgba(255,255,255,.35)!important;border-radius:0!important;color:#F5C518!important;font-size:32px!important;font-weight:900;padding:2px 0!important;width:100%;box-sizing:border-box;font-family:inherit}
+.p4supin::placeholder{color:rgba(255,255,255,.45);font-size:20px}
+.p4supinfo{font-size:14px;opacity:.9;display:flex;flex-direction:column;gap:2px}.p4small{font-size:12px;opacity:.75}
+.p4info{display:flex;flex-direction:column;gap:12px}
+.p4info label.f{display:flex;flex-direction:column;gap:6px}
+.p4tot{display:flex;flex-direction:column;gap:8px}
+.p4tot .p4lbl{color:#5A6476;opacity:1}
+.p4amt{font-size:36px;font-weight:900;color:#1F3864;line-height:1.15}
+.p4miss{font-size:15px;font-weight:700;color:#D9480F}.p4miss.ok{color:#2B6B37}
+.btn.p4ok{font-size:19px;min-height:60px;margin-top:6px}
+.p4list{display:flex;flex-direction:column}
+.p4row{border-top:1px solid #EEF1F6;padding:14px 0;display:flex;flex-direction:column;gap:10px}
+.p4top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.p4ck{width:20px;height:20px}
+.p4nm{flex:1 1 240px;min-width:0}
+.p4q{display:flex;align-items:baseline;gap:4px;color:#1F3864;font-weight:900}
+.p4q .p4x{font-size:24px}.p4q .u{font-size:14px;color:#5A6476;font-weight:700}
+.p4q input{width:76px;font-size:26px!important;font-weight:900;text-align:center;color:#1F3864;padding:6px!important}
+input.p4price{width:130px;text-align:right}
+.p4row.bad input.p4price:placeholder-shown{border-color:#D9480F!important}
+.p4chip{border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.p4chip.bad{background:#FDEDE4;color:#A33A0A}.p4chip.ok{background:#EAF6EC;color:#2B6B37}
+.p4sn{margin-left:32px;max-width:460px}
+@media (max-width:700px){.p4left{max-width:none}.p4sn{margin-left:0}.p4amt{color:#F5C518}.p4q,.p4q input{color:#F5C518}}
+.p4q input,input.p4price{border:2px solid #C9D2E1!important;border-radius:10px!important;box-sizing:border-box;font-family:inherit;min-height:48px}
+input.p4price{font-size:17px;padding:8px 12px}
+@media (max-width:700px){
+ .p4left{display:contents}
+ .p4sup{order:1;width:100%}.p4right{order:2;width:100%}.p4info{order:3;width:100%}.p4tot{order:4;width:100%}.p4left>.hint{order:5}
+ .p4q input,input.p4price{background:#000!important;border-color:#555!important}
+ input.p4price{color:#fff}
+}
+.loclegend{margin-left:auto;font-size:14px;color:#5A6476;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.loclegend .lg{display:inline-block;width:14px;height:14px;border-radius:4px;margin-left:8px}
+.lg.has{background:#E7EEFB;border:2px solid #9DB3DA}.lg.emp{background:#fff;border:2px dashed #C9D2E1}.lg.sel{background:#F5C518;border:2px solid #1F3864}
+.loctabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.locwrap{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.locgrid{flex:999 1 560px;min-width:0}
+.lgrid{display:grid;gap:8px;min-width:max-content}
+.lgh{text-align:center;font-weight:900;color:#1F3864;padding:4px 0}
+.lgl{display:flex;align-items:center;font-weight:700;color:#5A6476}
+.lcell{font-family:inherit;min-height:80px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#1B2230;padding:6px}
+.lcell.has{background:#E7EEFB;border:2px solid #9DB3DA}
+.lcell.emp{background:#fff;border:2px dashed #C9D2E1}
+.lcell.sel{background:#F5C518!important;border:2px solid #1F3864!important}
+.lcell.none{background:transparent;border:0;cursor:default}
+.lcode{font-size:12px;color:#5A6476}.lnum{font-size:24px;font-weight:900;line-height:1}.lsub{font-size:12px;color:#5A6476}
+.lcell.sel .lcode,.lcell.sel .lsub{color:#1B2230}
+.locother{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.locside{flex:1 1 300px;max-width:380px;border:2px solid #E3E8F1;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.lsel{font-size:32px;font-weight:900;color:#1F3864}
+.lsitems{border-top:1px solid #EEF1F6;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.lsitems .binitem{display:flex;align-items:center;gap:8px}.lsitems .binitem>:first-child{flex:1;min-width:0}
+.locadd{display:flex;flex-direction:column;gap:10px}
+.locwarn{background:#FFF4EC!important;color:#A33A0A}
+@media (max-width:700px){.locside{max-width:none}.lcell.has{background:#1d2a44;border-color:#4a6aa5;color:#fff}.lcell.emp{background:#000;border-color:#555;color:#ccc}.lcell.has .lcode,.lcell.has .lsub,.lcell.emp .lcode,.lcell.emp .lsub{color:#ccc}.lsel{color:#F5C518}.locwarn{background:#2a1a0f!important;color:#FFB27A}}
+.lcell.sel,.lcell.sel .lcode,.lcell.sel .lsub,.lcell.sel .lnum{color:#1B2230!important}
+.jobrow{font-family:inherit;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #EEF1F6;padding:14px 8px;display:flex;gap:14px;align-items:center;cursor:pointer;color:#1B2230}
+.jobrow:hover{background:#F7F9FC}
+.jobrow .jt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.jobrow .jt b{font-size:18px}
+.jobrow .jm{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.jobrow .jm b{font-size:18px;color:#1F3864}
+.jobhd{background:#1F3864;color:#fff;border-radius:16px;padding:20px 22px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px}
+.jobhd .jl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.jcus{font-size:28px;font-weight:900}.jplate{font-size:36px;font-weight:900;color:#F5C518;letter-spacing:2px}
+.jobhd .jr{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.jobhd .tag{background:#F5C518;color:#1B2230}.jobhd .tag.green{background:#BFE3C6;color:#1B4D2A}
+@media (max-width:700px){.jobhd .jr{align-items:stretch;width:100%}.jobrow{color:#fff;background:transparent;border-color:#333}.jobrow .jm b{color:#F5C518}}
+.btn.jdone{background:#fff;color:#1F3864}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -404,7 +495,7 @@ var HAS_GAS = (typeof google !== 'undefined' && !!google.script);
 var REMOTE = !HAS_GAS && typeof RIDI_API === 'string' && RIDI_API.indexOf('https://') === 0;  // GitHub Pages 版
 var DEMO = !HAS_GAS && !REMOTE && (typeof Mock !== 'undefined');
 var VIEWS = [
-  ['dash','庫存成本'],['po','採購單'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],
+  ['dash','庫存成本'],['po','採購單'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['jobs','改裝工單'],['transfer','調撥他廠'],
   ['dropship','廠商直寄'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理'],['loc','儲位管理'],['sup','廠商名冊']
 ];
 
@@ -559,7 +650,7 @@ function render(){
   [].forEach.call(document.querySelectorAll('#nav button'), function(b){ b.classList.toggle('on', b.dataset.v===S.view); });
   var v = document.getElementById('view'); v.innerHTML = '';
   ({dash:vDash, po:vPO, receive:vReceive, purchase:vPurchase, sale:vSale, transfer:vTransfer, dropship:vDropship, count:vCount,
-    query:vQuery, docs:vDocs, items:vItems, loc:vLoc, sup:vSup, home:vHome})[S.view](v);
+    query:vQuery, docs:vDocs, items:vItems, loc:vLoc, sup:vSup, jobs:vJobs, home:vHome})[S.view](v);
 }
 
 /* ---------- 庫存成本總覽 ---------- */
@@ -651,6 +742,38 @@ function addLine(kind, it, sn){
   return it.name + ' 數量 ' + l.qty;
 }
 
+function docSubmit_(kind, cfg, f, ok){
+    for (var li=0; li<f.lines.length; li++) {
+      var L = f.lines[li], LI = S.itemMap[L.code] || {name:L.code};
+      if (!(Number(L.qty) > 0)) { toast(LI.name+'：請輸入數量', true); return; }
+      if (LI.serial && !cfg.noSerial) {
+        syncSlots_(L);
+        var miss = L.serials.filter(function(x){ return !String(x).trim(); }).length;
+        if (miss) { toast(LI.name+'：還有 '+miss+' 台沒填設備序號', true); return; }
+        var seen = {}, dup = L.serials.filter(function(x){ if (seen[x]) return true; seen[x]=1; return false; });
+        if (dup.length) { toast(LI.name+'：設備序號重複 '+dup[0], true); return; }
+      }
+    }
+    if (cfg.sign && !f.editOf) { var se = signErr(f.sign); if (se) { toast(se, true); return; } }
+    var payload = cfg.build(f);
+    if (cfg.sign && !f.editOf) payload.sign = {picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img};
+    payload.lines = f.lines.map(function(l){
+      var it = S.itemMap[l.code] || {};
+      var ser = it.serial && !cfg.noSerial;
+      return {code:l.code, qty: ser ? l.serials.length : l.qty, price:l.price, cost:l.cost, serials: ser ? (l.serials||[]) : []};
+    });
+    var action = cfg.action, body = payload;
+    if (f.editOf) {
+      if (!(f.reason||'').trim()) { toast('請輸入修改原因', true); return; }
+      action = 'edit'; body = { no: f.editOf, reason: f.reason, doc: payload };
+    }
+    body.requestId = f.requestId;
+    ok.disabled = true;
+    api(action, body).then(function(r){
+      toast((r.duplicate?'此單已送出過：':(f.editOf?'已修改，新單號 ':'完成：'))+r.no + (r.warn?'；'+r.warn:''), !!r.warn);
+      newForm(kind); if (cfg.onDone) cfg.onDone(r); return refresh();
+    }).catch(function(e){ ok.disabled=false; toast(msg(e), true); });
+}
 function docForm(v, kind, cfg){
   FORMS[kind] = cfg;
   var f = getForm(kind);
@@ -664,6 +787,7 @@ function docForm(v, kind, cfg){
     eb.appendChild(cx);
     v.appendChild(eb);
   }
+  if (cfg.layout === 'p4') return docFormP4(v, kind, cfg, f);
   var c = card(cfg.title);
   var g = el('div',{class:'grid'});
   cfg.head.forEach(function(h){
@@ -737,42 +861,133 @@ function docForm(v, kind, cfg){
   bar.appendChild(el('div',{class:'total'}, cfg.amountKey ? (cfg.amountLabel+' '+money(total)) : ('共 '+f.lines.length+' 項')));
   var clr = el('button',{class:'btn g'},'清空'); clr.onclick=function(){ newForm(kind); render(); };
   var ok = el('button',{class:'btn p'}, f.editOf ? '確認修改' : cfg.submit);
-  ok.onclick = function(){
-    for (var li=0; li<f.lines.length; li++) {
-      var L = f.lines[li], LI = S.itemMap[L.code] || {name:L.code};
-      if (!(Number(L.qty) > 0)) { toast(LI.name+'：請輸入數量', true); return; }
-      if (LI.serial && !cfg.noSerial) {
-        syncSlots_(L);
-        var miss = L.serials.filter(function(x){ return !String(x).trim(); }).length;
-        if (miss) { toast(LI.name+'：還有 '+miss+' 台沒填設備序號', true); return; }
-        var seen = {}, dup = L.serials.filter(function(x){ if (seen[x]) return true; seen[x]=1; return false; });
-        if (dup.length) { toast(LI.name+'：設備序號重複 '+dup[0], true); return; }
-      }
-    }
-    if (cfg.sign && !f.editOf) { var se = signErr(f.sign); if (se) { toast(se, true); return; } }
-    var payload = cfg.build(f);
-    if (cfg.sign && !f.editOf) payload.sign = {picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img};
-    payload.lines = f.lines.map(function(l){
-      var it = S.itemMap[l.code] || {};
-      var ser = it.serial && !cfg.noSerial;
-      return {code:l.code, qty: ser ? l.serials.length : l.qty, price:l.price, cost:l.cost, serials: ser ? (l.serials||[]) : []};
-    });
-    var action = cfg.action, body = payload;
-    if (f.editOf) {
-      if (!(f.reason||'').trim()) { toast('請輸入修改原因', true); return; }
-      action = 'edit'; body = { no: f.editOf, reason: f.reason, doc: payload };
-    }
-    body.requestId = f.requestId;
-    ok.disabled = true;
-    api(action, body).then(function(r){
-      toast((r.duplicate?'此單已送出過：':(f.editOf?'已修改，新單號 ':'完成：'))+r.no + (r.warn?'；'+r.warn:''), !!r.warn);
-      newForm(kind); return refresh();
-    }).catch(function(e){ ok.disabled=false; toast(msg(e), true); });
-  };
+  ok.onclick = function(){ docSubmit_(kind, cfg, f, ok); };
   bar.appendChild(clr); bar.appendChild(ok);
   c.appendChild(bar);
   if (cfg.hint) c.appendChild(el('div',{class:'hint'},cfg.hint));
   v.appendChild(c);
+}
+
+
+/* ===== 採購入庫 P4：左廠商右品項 ===== */
+function p4State_(cfg, f, l){
+  var it = S.itemMap[l.code] || {}, r = {miss:0, noPrice:false};
+  if (it.serial && !cfg.noSerial) { syncSlots_(l); r.miss = l.serials.filter(function(x){ return !String(x||'').trim(); }).length; }
+  if (!f.head.free && !(Number(l.price) > 0)) r.noPrice = true;
+  return r;
+}
+function p4Chip_(st){
+  var parts = [];
+  if (st.noPrice) parts.push('缺進價');
+  if (st.miss) parts.push('缺 '+st.miss+' 個序號');
+  return parts.length ? el('span',{class:'p4chip bad'}, parts.join('、')) : el('span',{class:'p4chip ok'},'✓ 完成');
+}
+function docFormP4(v, kind, cfg, f){
+  var wrap = el('div',{class:'p4wrap'});
+  var L = el('div',{class:'p4left'}), R = el('div',{class:'p4right card'});
+  // 廠商卡
+  var sc = el('div',{class:'p4sup'});
+  sc.appendChild(el('div',{class:'p4lbl'},'廠商'));
+  var si = el('input',{class:'p4supin',placeholder:'輸入或選擇廠商',list:'supList'}); si.value = f.head.supplier||'';
+  sc.appendChild(supDatalist());
+  var sinfo = el('div',{class:'p4supinfo'});
+  function supInfo(){
+    sinfo.innerHTML = '';
+    var x = (S.sups||[]).filter(function(z){ return z.name === (f.head.supplier||'').trim(); })[0];
+    if (x) sinfo.appendChild(el('div',{}, [x.full, (x.phone||'').split(/[、,，]/)[0]].filter(Boolean).join('｜')));
+    else if (f.head.supplier) sinfo.appendChild(el('div',{},'廠商名冊沒有這家'));
+    sinfo.appendChild(el('div',{class:'p4small'}, f.supAuto ? '依品項自動帶入，可改' : (f.head.supplier ? '' : '加入品項會自動帶入主要廠商')));
+  }
+  si.oninput = function(){ f.head.supplier = si.value; f.supAuto = false; supInfo(); };
+  sc.appendChild(si); sc.appendChild(sinfo); supInfo();
+  L.appendChild(sc);
+  // 入庫資料
+  var ic = el('div',{class:'card p4info'});
+  var bl = el('label',{class:'f'},'入庫到'); var bs = el('select');
+  myBranches().forEach(function(b){ bs.appendChild(el('option',{value:b.code},b.name)); });
+  if (!f.head.branch) f.head.branch = S.branch; bs.value = f.head.branch;
+  bs.onchange = function(){ f.head.branch = bs.value; };
+  bl.appendChild(bs); ic.appendChild(bl);
+  var rl = el('label',{class:'f'},'廠商出貨單號'); var ri = el('input',{placeholder:'選填'}); ri.value = f.head.refNo||'';
+  ri.oninput = function(){ f.head.refNo = ri.value; }; rl.appendChild(ri); ic.appendChild(rl);
+  if (isMgr()) {
+    var cl = el('label',{class:'cb'}); var ck = el('input',{type:'checkbox'}); ck.checked = !!f.head.free;
+    ck.onchange = function(){ f.head.free = ck.checked; render(); };
+    cl.appendChild(ck); cl.appendChild(document.createTextNode('贈品／保固換新（不需單價）')); ic.appendChild(cl);
+  }
+  L.appendChild(ic);
+  // 金額卡
+  var tc = el('div',{class:'card p4tot'});
+  tc.appendChild(el('div',{class:'p4lbl'}, cfg.amountLabel+'（未稅）'));
+  var tv = el('div',{class:'p4amt'}), tm = el('div',{class:'p4miss'});
+  tc.appendChild(tv); tc.appendChild(tm);
+  var ok = el('button',{class:'btn p p4ok'}, f.editOf ? '確認修改' : cfg.submit);
+  ok.onclick = function(){
+    if (!f.head.free) {
+      var np = f.lines.filter(function(l){ return !(Number(l.price) > 0); })[0];
+      if (np) { toast((S.itemMap[np.code]||{name:np.code}).name+'：請填進價', true); return; }
+    }
+    docSubmit_(kind, cfg, f, ok);
+  };
+  var clr = el('button',{class:'btn g'},'清空'); clr.onclick = function(){ newForm(kind); render(); };
+  tc.appendChild(ok); tc.appendChild(clr);
+  L.appendChild(tc);
+  if (cfg.hint) L.appendChild(el('div',{class:'hint'},cfg.hint));
+  // 右：品項
+  var pr = el('div',{class:'row',style:'margin:0'});
+  var pk = picker(function(it, sn){ try { toast(addLine(kind, it, sn||'')); } catch(e){ toast(msg(e), true); } render(); });
+  pk.style.cssText='flex:1;margin:0;min-width:220px';
+  pr.appendChild(pk);
+  var sb = el('button',{class:'btn y scanbtn'},'📷 掃碼加入'); sb.onclick = function(){ scanInto(kind); };
+  pr.appendChild(sb); R.appendChild(pr);
+  f.selL = f.selL || {};
+  var keys = f.lines.map(function(l){ return l.code; });
+  Object.keys(f.selL).forEach(function(k){ if (keys.indexOf(k)<0) delete f.selL[k]; });
+  var sbar = selBar('項',
+    function(q){ f.lines.forEach(function(l){ var it=S.itemMap[l.code]||{}; if (f.selL[l.code]) { l.qty=q; if (it.serial && !cfg.noSerial) syncSlots_(l); } }); render(); },
+    function(){ f.lines = f.lines.filter(function(l){ return !f.selL[l.code]; }); f.selL={}; render(); });
+  R.appendChild(sbar.el);
+  var list = el('div',{class:'p4list'}), chips = [];
+  if (!f.lines.length) list.appendChild(el('div',{class:'empty'},'用上方搜尋或掃碼加入品項'));
+  f.lines.forEach(function(l, idx){
+    var it = S.itemMap[l.code] || {code:l.code, name:l.code};
+    var ser = it.serial && !cfg.noSerial;
+    var row = el('div',{class:'p4row'});
+    var top = el('div',{class:'p4top'});
+    var cb = el('input',{type:'checkbox',class:'p4ck'}); cb.checked = !!f.selL[l.code];
+    cb.onchange = function(){ if (cb.checked) f.selL[l.code]=1; else delete f.selL[l.code]; sbar.update(Object.keys(f.selL).length); };
+    top.appendChild(cb);
+    var nm = el('div',{class:'p4nm'}); nm.appendChild(itemCell(it)); top.appendChild(nm);
+    var qw = el('label',{class:'p4q'}); qw.appendChild(el('span',{class:'p4x'},'×'));
+    var qi = numIn(l,'qty'); if (ser) { qi.step='1'; qi.inputMode='numeric'; }
+    qw.appendChild(qi); qw.appendChild(el('span',{class:'u'}, it.unit||'')); top.appendChild(qw);
+    if (!f.head.free) { var pi = numIn(l,'price'); pi.placeholder='進價'; pi.className='p4price'; top.appendChild(pi); }
+    var chipBox = el('span',{class:'p4chipbox'}); top.appendChild(chipBox); chips.push({l:l, box:chipBox, row:row});
+    var del = el('button',{class:'btn g del'},'刪除'); del.onclick = function(){ f.lines.splice(idx,1); render(); };
+    top.appendChild(del);
+    row.appendChild(top);
+    if (ser) { var sl = serialSlots(l, null); sl.classList.add('p4sn'); row.appendChild(sl); }
+    list.appendChild(row);
+  });
+  R.appendChild(list);
+  sbar.update(Object.keys(f.selL).length);
+  function upd(){
+    var tot = 0, need = 0;
+    chips.forEach(function(c){
+      var st = p4State_(cfg, f, c.l);
+      c.box.innerHTML = ''; c.box.appendChild(p4Chip_(st));
+      c.row.classList.toggle('bad', !!(st.noPrice || st.miss));
+      need += (st.noPrice?1:0) + (st.miss?1:0);
+      tot += (Number(c.l.qty)||0) * (Number(c.l.price)||0);
+    });
+    tv.textContent = f.head.free ? '贈品／保固' : money(tot);
+    tm.className = 'p4miss' + (need ? '' : ' ok');
+    tm.textContent = !f.lines.length ? '還沒有品項' : (need ? '還要補 '+need+' 處' : '✓ 都填好了，可以入庫');
+  }
+  R.addEventListener('input', upd);
+  upd();
+  wrap.appendChild(L); wrap.appendChild(R);
+  v.appendChild(wrap);
 }
 
 /** 序號格：數量幾台就幾格，手動輸入；出庫／調撥可從該廠庫存序號挑選 */
@@ -866,16 +1081,18 @@ function vSup(v){
   }
 }
 /* ===== 入庫簽收：取貨員工、確認員工、手寫簽名 ===== */
-function signErr(sg){
-  if (!String(sg.picker||'').trim()) return '請填寫取貨員工';
-  if (!String(sg.confirm||'').trim()) return '請填寫確認員工';
+function signErr(sg, o){
+  o = o || {};
+  if (!String(sg.picker||'').trim()) return '請填寫'+(o.pickerName||'取貨員工');
+  if (!String(sg.confirm||'').trim()) return '請填寫'+(o.confirmName||'確認員工');
   if (!sg.img) return '請確認員工在簽名框簽名';
   return '';
 }
-function signBox(sg){
+function signBox(sg, o){
+  o = o || {};
   if (sg.confirm === undefined && S.user) sg.confirm = S.user.name;
   var box = el('div',{class:'signbox'});
-  box.appendChild(el('b',{},'入庫簽收'));
+  box.appendChild(el('b',{}, o.title || '入庫簽收'));
   var dl = el('datalist',{id:'staffList'}); (S.staff||[]).forEach(function(n){ dl.appendChild(el('option',{value:n})); });
   box.appendChild(dl);
   var g = el('div',{class:'signgrid'});
@@ -885,10 +1102,10 @@ function signBox(sg){
     i.oninput = function(){ sg[key] = i.value.trim(); };
     w.appendChild(i); g.appendChild(w);
   }
-  fld('取貨員工（誰把貨取回或收下）','picker','選擇或輸入姓名；廠商送到請填送貨人');
-  fld('確認員工（點收數量的人）','confirm','選擇或輸入姓名');
+  fld(o.pickerLabel||'取貨員工（誰把貨取回或收下）','picker',o.pickerPh||'選擇或輸入姓名；廠商送到請填送貨人');
+  fld(o.confirmLabel||'確認員工（點收數量的人）','confirm','選擇或輸入姓名');
   box.appendChild(g);
-  box.appendChild(el('div',{class:'hint',style:'margin:6px 0 4px'},'確認員工簽名（用手指或滑鼠在框內簽）'));
+  box.appendChild(el('div',{class:'hint',style:'margin:6px 0 4px'},(o.signLabel||'確認員工簽名')+'（用手指或滑鼠在框內簽）'));
   var cv = el('canvas',{class:'signpad'});
   box.appendChild(cv);
   var row = el('div',{class:'row'});
@@ -1043,11 +1260,11 @@ function serialEditor(l, fromBranch){
 
 function vPurchase(v){
   docForm(v,'purchase',{
-    title:'採購入庫', action:'purchase', submit:'確認入庫', sign:true,
+    title:'採購入庫', action:'purchase', submit:'確認入庫', layout:'p4',
     head:[{key:'branch',label:'入庫廠別',type:'branch'},{key:'supplier',label:'廠商',ph:'例：瑞和'},{key:'refNo',label:'廠商出貨單號',ph:'選填'},{key:'free',label:'贈品／保固換新（不需單價）',type:'check',mgr:true}],
     cols:[{key:'price',label:'進價（未稅）'}], amountKey:'price', amountLabel:'進貨金額',
     defaultPrice:function(it){ return it.refCost||''; },
-    hint:'可手動搜尋、掃描料號標籤，或輸入序號入庫。序號品項（整機）每台一個序號。進價必填且大於 0，會即時更新平均成本。贈品或保固換新品由主管勾選，以目前平均成本入帳，不影響平均成本。',
+    hint:'進價必填且大於 0，會即時更新平均成本。整機每台一個設備序號。贈品或保固換新由主管勾選，以目前平均成本入帳。',
     build:function(f){ return {branch:f.head.branch||S.branch, supplier:f.head.supplier, refNo:f.head.refNo, free: !!f.head.free}; }
   });
 }
@@ -1071,40 +1288,86 @@ function vDropship(v){
   });
 }
 function vTransfer(v){
-  docForm(v,'transfer',{
-    title:'調撥他廠', action:'transfer', submit:'確認調出',
+  var w = el('div',{class:'trwrap'});
+  var L = el('div',{class:'trleft'}), R = el('div',{class:'trright'});
+  docForm(L,'transfer',{
+    title:'調出', action:'transfer', submit:'確認調出',
     head:[{key:'from',label:'調出廠別',type:'branch'},{key:'to',label:'調入廠別',type:'branch',all:true}],
     cols:[], showStock:'from', serialFrom:'from',
-    hint:'調出後列為在途，調入廠的人員按「確認收貨」才會加到對方庫存。',
+    hint:'加入品項後按「確認調出」，貨品變成在途，等調入廠清點簽名後才入對方庫存。',
     build:function(f){ return {from:f.head.from||S.branch, to:f.head.to}; }
   });
-  v.appendChild(transitCard());
+  R.appendChild(transitCard());
+  w.appendChild(L); w.appendChild(R); v.appendChild(w);
 }
 function transitCard(){
-  var c = card('在途調撥（等待收貨）'); var t = table(['單號','調出→調入','品名','數量','']);
-  var groups = {};
-  (S.stock?S.stock.transit:[]).forEach(function(x){ (groups[x.no]=groups[x.no]||[]).push(x); });
-  Object.keys(groups).forEach(function(no){
-    var merged = {};
-    groups[no].forEach(function(x){ var m = merged[x.code] = merged[x.code] || {x:x, qty:0, sn:[]}; m.qty += x.qty; if (x.sn) m.sn.push(x.sn); });
-    Object.keys(merged).forEach(function(code, i){
-      var m = merged[code], x = m.x, act = '';
-      if (i===0 && (S.user.branch==='ALL' || S.user.branch===x.to)){
-        act = el('button',{class:'btn y'},'確認收貨');
-        act.onclick = function(){
-          act.disabled = true;
-          api('receive',{no:no, requestId:rid()}).then(function(r){ toast('已收貨：'+r.no); return refresh(); })
-            .catch(function(e){ act.disabled=false; toast(msg(e),true); });
-        };
-      }
-      var ic = itemCell(S.itemMap[code]||{name:x.name,code:code});
-      if (m.sn.length) ic.appendChild(el('div',{class:'code',style:'clear:both'},'序號 '+m.sn.join('、')));
-      tr(t,[i===0?el('span',{class:'code'},no):'', bname(x.from)+' → '+bname(x.to), ic, fmtQ(m.qty), act],[0,0,0,1,0]);
-    });
+  var groups = {}, order = [];
+  (S.stock?S.stock.transit:[]).forEach(function(x){ if (!groups[x.no]) { groups[x.no]=[]; order.push(x.no); } groups[x.no].push(x); });
+  var canRecv = function(no){ var x = groups[no][0]; return S.user.branch==='ALL' || S.user.branch===x.to; };
+  if (S.trSel && !groups[S.trSel]) S.trSel = null;
+  if (S.trSel === undefined || S.trSel === null) { var f0 = order.filter(canRecv)[0]; if (f0 && S.trAuto !== false) S.trSel = f0; }
+  var c = card('在途，等待收貨（'+order.length+'）');
+  if (!order.length) { c.appendChild(el('div',{class:'empty'},'目前沒有在途調撥')); return c; }
+  order.forEach(function(no){
+    var xs = groups[no], x0 = xs[0], on = S.trSel === no, can = canRecv(no);
+    var box = el('div',{class:'trcard'+(on?' on':'')});
+    var hd = el('div',{class:'trhd'});
+    var t = el('div');
+    t.appendChild(el('div',{class:'trt'}, bname(x0.from)+' → '+bname(x0.to)));
+    var cnt = {}; xs.forEach(function(x){ cnt[x.code]=1; });
+    t.appendChild(el('div',{class:'trs'}, no+'｜調出 '+(x0.time||'')+'｜'+Object.keys(cnt).length+' 項'));
+    hd.appendChild(t);
+    var rt = el('div',{class:'row',style:'gap:8px;align-items:center'});
+    rt.appendChild(el('span',{class:'trtag'},'在途'));
+    if (can) {
+      var tg = el('button',{class:'btn '+(on?'g':'y')}, on?'收起':'展開收貨');
+      tg.onclick = function(){ S.trAuto = false; S.trSel = on ? null : no; render(); };
+      rt.appendChild(tg);
+    }
+    hd.appendChild(rt); box.appendChild(hd);
+    if (on && can) box.appendChild(trReceiveBox(no, xs));
+    c.appendChild(box);
   });
-  if (!Object.keys(groups).length) tr(t,['目前沒有在途調撥','','','',''],[0,0,0,0,0]);
-  c.appendChild(el('div',{class:'scroll'},t));
   return c;
+}
+var TR_SIGN = {title:'調撥收貨簽收', pickerName:'送貨人', confirmName:'收貨確認員工',
+  pickerLabel:'送貨人（誰把貨送過來）', pickerPh:'選擇或輸入姓名；貨運請填貨運公司',
+  confirmLabel:'收貨確認員工（清點數量的人）', signLabel:'收貨確認員工簽名'};
+function trReceiveBox(no, xs){
+  S.forms.trRecv = S.forms.trRecv || {};
+  var f = S.forms.trRecv[no] = S.forms.trRecv[no] || {requestId:rid(), sign:{}, note:''};
+  var x0 = xs[0];
+  var box = el('div',{class:'trrecv'});
+  box.appendChild(el('div',{class:'hint',style:'width:100%;margin:0'},'請逐項清點，數量和序號都對了再簽名。數量不對請先不要收貨，聯絡調出廠處理。'));
+  var merged = {};
+  xs.forEach(function(x){ var m = merged[x.code] = merged[x.code] || {x:x, qty:0, sn:[]}; m.qty += x.qty; if (x.sn) m.sn.push(x.sn); });
+  var ul = el('div',{class:'trlist'});
+  Object.keys(merged).forEach(function(code){
+    var m = merged[code], it = S.itemMap[code] || {name:m.x.name, unit:''};
+    var li = el('div',{class:'trli'}); var nm = el('div',{style:'flex:1;min-width:0'}); nm.appendChild(el('b',{},it.name));
+    if (m.sn.length) nm.appendChild(el('div',{class:'trs'},'序號 '+m.sn.join('、')));
+    li.appendChild(nm); li.appendChild(el('span',{class:'trq'}, fmtQ(m.qty)+' '+(it.unit||''))); ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  box.appendChild(signBox(f.sign, TR_SIGN));
+  var nl = el('label',{style:'width:100%;display:flex;flex-direction:column;gap:6px'},'備註（選填）');
+  var ni = el('input',{placeholder:'例如：外箱破損但內容物正常'}); ni.value = f.note;
+  ni.oninput = function(){ f.note = ni.value; };
+  nl.appendChild(ni); box.appendChild(nl);
+  var ok = el('button',{class:'btn p'},'數量無誤，簽名收貨');
+  ok.onclick = function(){
+    var se = signErr(f.sign, TR_SIGN); if (se) { toast(se, true); return; }
+    ok.disabled = true;
+    api('receive',{no:no, requestId:f.requestId, note:f.note, sign:{picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img}}).then(function(r){
+      toast((r.duplicate?'此次收貨已送出過：':'已收貨：')+r.no+(r.warn?'；'+r.warn:''), !!r.warn);
+      delete S.forms.trRecv[no]; S.trSel = null; S.trAuto = true; return refresh();
+    }).catch(function(e){ ok.disabled=false; toast(msg(e),true); });
+  };
+  var cancel = el('button',{class:'btn g'},'數量不對，先不收');
+  cancel.onclick = function(){ toast('請先不要收貨，聯絡'+bname(x0.from)+'確認數量', true); };
+  var row = el('div',{class:'row',style:'width:100%;justify-content:flex-end'}); row.appendChild(cancel); row.appendChild(ok);
+  box.appendChild(row);
+  return box;
 }
 
 /* ---------- 採購單（總部下單）與到貨點收（分廠） ---------- */
@@ -2090,7 +2353,7 @@ function vHome(v){
   sc.onclick=function(){ var f=document.getElementById('fab'); if (f) f.click(); };
   h.appendChild(sc);
   var t = el('div',{class:'tiles'});
-  [['count','盤點庫存'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['loc','儲位管理'],['items','商品管理'],['sup','廠商名冊']]
+  [['jobs','改裝工單'],['count','盤點庫存'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['loc','儲位管理'],['items','商品管理'],['sup','廠商名冊']]
     .concat(isMgr()?[['dashfull','庫存成本'],['docs','單據']]:[])
     .forEach(function(x){
       var b = el('button',{},x[1]);
@@ -2111,112 +2374,170 @@ function parseLoc(text){
 }
 function binTag(code, br){ var b = binOf(code, br); return b ? el('span',{class:'bintag'}, '📍'+b) : null; }
 
+function zlabel(z){ return /^[A-Z0-9]+$/.test(z) ? z+' 區' : (/區$/.test(z) ? z : z+'區'); }
 function vLoc(v){
-  var br = S.branch, f = S.forms.loc = S.forms.loc || {sel:{}, open:{}, zone:'A', r1:1, r2:5, l1:1, l2:4};
-  if (f.br !== br) { f.sel = {}; f.open = {}; f.br = br; }
+  var br = S.branch, f = S.forms.loc = S.forms.loc || {zone:'A', l1:1, l2:3, g1:1, g2:5};
+  if (f.br !== br) { f.cell = null; f.tab = null; f.br = br; }
   var mgr = isMgr();
+  var bins = binsOf(br);
+  var grid = {}, other = [], zones = [];
+  bins.forEach(function(b){
+    var m = String(b.bin).match(/^([^-]+)-(\d+)-(\d+)$/);
+    if (!m) { other.push(b); return; }
+    var z = m[1]; if (!grid[z]) { grid[z] = {}; zones.push(z); }
+    grid[z][(+m[2])+'|'+(+m[3])] = b;  // 區-層-格
+  });
+  zones.sort();
+  if (!f.tab || (f.tab!=='_other' && f.tab!=='_add' && !grid[f.tab]) || (f.tab==='_other' && !other.length)) f.tab = zones[0] || (other.length ? '_other' : (mgr ? '_add' : null));
   var c = card(bname(br)+'｜儲位管理');
-  c.appendChild(el('div',{class:'hint',style:'margin-top:0'},'每個貨架格貼一張儲位二維碼。綁定：先掃儲位，再掃放在那一格的商品。盤點時掃儲位，清單只顯示那一格的商品。上方切換廠別可管理其他廠。'));
-  var top = el('div',{class:'row',style:'margin:10px 0'});
+  c.appendChild(el('div',{class:'hint',style:'margin-top:0'},'跟貨架一樣：由上往下第 1 層、第 2 層…，由左往右第 1 格、第 2 格…。儲位代碼 A-2-1 就是 A 區第 2 層第 1 格。'));
+  var top = el('div',{class:'row',style:'margin:10px 0;align-items:center'});
   var sb = el('button',{class:'btn y scanbtn'},'📷 掃碼綁定（先掃儲位、再掃商品）');
   sb.onclick = function(){ scanBind(); };
-  top.appendChild(sb); c.appendChild(top);
+  top.appendChild(sb);
+  var lg = el('span',{class:'loclegend'}); lg.innerHTML = '<i class="lg has"></i>有商品　<i class="lg emp"></i>空格　<i class="lg sel"></i>選取中';
+  top.appendChild(lg); c.appendChild(top);
+  // 區分頁
+  var tabs = el('div',{class:'loctabs'});
+  zones.forEach(function(z){ var n=0; Object.keys(grid[z]).forEach(function(k){ n++; }); var t = el('button',{class:'btn '+(f.tab===z?'p':'g')}, zlabel(z)+'（'+n+' 格）'); t.onclick=function(){ f.tab=z; f.cell=null; render(); }; tabs.appendChild(t); });
+  if (other.length) { var to = el('button',{class:'btn '+(f.tab==='_other'?'p':'g')},'其他儲位（'+other.length+'）'); to.onclick=function(){ f.tab='_other'; f.cell=null; render(); }; tabs.appendChild(to); }
+  if (mgr) { var ta = el('button',{class:'btn '+(f.tab==='_add'?'p':'g')},'＋ 新增儲位'); ta.onclick=function(){ f.tab='_add'; render(); }; tabs.appendChild(ta); }
+  c.appendChild(tabs);
 
-  if (mgr) {
-    var g = el('div',{class:'locgen'});
-    g.appendChild(el('b',{},'批次新增儲位'));
-    var z = el('input',{placeholder:'區',maxlength:'4'}); z.value=f.zone; z.style.width='70px';
-    var r1 = el('input',{type:'number',min:'1'}); r1.value=f.r1; var r2 = el('input',{type:'number',min:'1'}); r2.value=f.r2;
-    var l1 = el('input',{type:'number',min:'1'}); l1.value=f.l1; var l2 = el('input',{type:'number',min:'1'}); l2.value=f.l2;
-    [r1,r2,l1,l2].forEach(function(x){ x.style.width='64px'; });
-    var pv = el('span',{class:'hint',style:'margin:0'});
-    function gen(){
-      f.zone=z.value.trim().toUpperCase(); f.r1=+r1.value; f.r2=+r2.value; f.l1=+l1.value; f.l2=+l2.value;
-      var out=[]; if (!f.zone || !(f.r1>0) || !(f.r2>=f.r1) || !(f.l1>0) || !(f.l2>=f.l1)) return out;
-      for (var r=f.r1;r<=f.r2;r++) for (var l=f.l1;l<=f.l2;l++) out.push(f.zone+'-'+(r<10?'0':'')+r+'-'+l);
-      return out;
-    }
-    function prev(){ var o=gen(); pv.textContent = o.length ? '共 '+o.length+' 格：'+o[0]+(o.length>1?' … '+o[o.length-1]:'') : '請填寫區、架號、層數'; }
-    [z,r1,r2,l1,l2].forEach(function(x){ x.oninput=prev; });
-    var add = el('button',{class:'btn p s'},'新增');
-    add.onclick=function(){
-      var o=gen(); if(!o.length){ toast('請填寫區、架號、層數',true); return; }
-      add.disabled=true;
-      api('saveLocs',{branch:br, bins:o.map(function(b){return {bin:b};})}).then(function(r){ S.locs=r.locs; toast('新增 '+r.added+' 格'+(r.skipped?'，已存在略過 '+r.skipped+' 格':'')); render(); })
-        .catch(function(e){ add.disabled=false; toast(msg(e),true); });
-    };
-    g.appendChild(el('span',{},'區')); g.appendChild(z);
-    g.appendChild(el('span',{},'架')); g.appendChild(r1); g.appendChild(el('span',{},'到')); g.appendChild(r2);
-    g.appendChild(el('span',{},'層')); g.appendChild(l1); g.appendChild(el('span',{},'到')); g.appendChild(l2);
-    g.appendChild(add); g.appendChild(pv);
-    c.appendChild(g); prev();
-    var g2 = el('div',{class:'locgen'});
-    g2.appendChild(el('b',{},'單格新增'));
-    var one = el('input',{placeholder:'例：B-01-3 或 地板區'}); one.style.width='170px';
-    var note = el('input',{placeholder:'說明（選填）'}); note.style.width='170px';
-    var add1 = el('button',{class:'btn g s'},'新增');
-    add1.onclick=function(){
-      if(!one.value.trim()){ toast('請輸入儲位代碼',true); return; }
-      api('saveLocs',{branch:br, bins:[{bin:one.value, note:note.value}]}).then(function(r){ S.locs=r.locs; toast(r.added?'已新增':'此儲位已存在'); render(); }).catch(function(e){ toast(msg(e),true); });
-    };
-    g2.appendChild(one); g2.appendChild(note); g2.appendChild(add1);
-    c.appendChild(g2);
-  }
+  if (!f.tab) { c.appendChild(el('div',{class:'empty'},'尚未建立儲位，請主管新增')); v.appendChild(c); return; }
+  if (f.tab === '_add') { c.appendChild(locAddPanel(br, f)); v.appendChild(c); locUnbound(v, br); return; }
 
-  var bins = binsOf(br);
-  var bar = el('div',{class:'selbar',style:'display:flex'});
-  var info = el('b',{},'');
-  var lb = el('button',{class:'btn g s'},'🏷 下載勾選的儲位標籤');
-  lb.onclick=function(){ var k=Object.keys(f.sel); if(!k.length){ toast('請先勾選儲位',true); return; } binLabels(br, bins.filter(function(b){ return f.sel[b.bin]; })); };
-  bar.appendChild(info); bar.appendChild(lb);
-  if (mgr) {
-    var db = el('button',{class:'btn r s'},'刪除勾選儲位');
-    db.onclick=function(){
-      var k=Object.keys(f.sel); if(!k.length){ toast('請先勾選儲位',true); return; }
-      var n=0; k.forEach(function(b){ n+=itemsInBin(b,br).length; });
-      if (db.dataset.ok!=='1'){ db.dataset.ok='1'; db.textContent='再按一次確認刪除 '+k.length+' 格'+(n?'（解除 '+n+' 項綁定）':''); setTimeout(function(){ db.dataset.ok=''; db.textContent='刪除勾選儲位'; },5000); return; }
-      db.disabled=true;
-      api('deleteLocs',{branch:br, bins:k}).then(function(r){ S.locs=r.locs; f.sel={}; toast('已刪除 '+r.deleted+' 格'); render(); }).catch(function(e){ db.disabled=false; toast(msg(e),true); });
-    };
-    bar.appendChild(db);
-  }
-  c.appendChild(bar);
-
-  var t = table(['儲位','說明','商品','']);
-  bins.forEach(function(b){
-    var codes = itemsInBin(b.bin, br);
-    var names = codes.slice(0,3).map(function(cd){ return S.itemMap[cd] ? S.itemMap[cd].name : cd; }).join('、') + (codes.length>3?' 等 '+codes.length+' 項':'');
-    var tg = el('button',{class:'btn g s'}, codes.length ? '查看 '+codes.length+' 項' : '空');
-    var r = tr(t,[el('b',{class:'binname'},b.bin), b.note||'', names||'–', tg],[0,0,0,0]);
-    var dr = t.tBodies[0].insertRow(); dr.className = f.open[b.bin] ? '' : 'hidden';
-    var td = dr.insertCell(); td.colSpan = 4;
-    tg.onclick=function(){ f.open[b.bin]=!f.open[b.bin]; dr.classList.toggle('hidden'); };
-    codes.forEach(function(cd){
-      var it = S.itemMap[cd] || {code:cd, name:cd};
-      var row = el('div',{class:'binitem'}); row.appendChild(itemCell(it, stockAt(cd, br)));
-      var x = el('button',{class:'x',title:'解除綁定'},'✕');
-      x.onclick=function(){ api('unbindLoc',{branch:br, codes:[cd]}).then(function(rr){ S.locs=rr.locs; toast('已解除 '+it.name); render(); }).catch(function(e){ toast(msg(e),true); }); };
-      row.appendChild(x); td.appendChild(row);
+  var wrap = el('div',{class:'locwrap'});
+  var gl = el('div',{class:'locgrid'});
+  if (f.tab === '_other') {
+    var ol = el('div',{class:'locother'});
+    other.forEach(function(b){ ol.appendChild(locCell(b, br, f)); });
+    gl.appendChild(ol);
+  } else {
+    var G = grid[f.tab], lays = {}, cols = {};
+    Object.keys(G).forEach(function(k){ var p=k.split('|'); lays[+p[0]]=1; cols[+p[1]]=1; });
+    var L = Object.keys(lays).map(Number).sort(function(a,b){return a-b;}), C = Object.keys(cols).map(Number).sort(function(a,b){return a-b;});
+    var tb = el('div',{class:'lgrid',style:'grid-template-columns:64px repeat('+C.length+',minmax(92px,1fr))'});
+    tb.appendChild(el('div'));
+    C.forEach(function(g){ tb.appendChild(el('div',{class:'lgh'},'第 '+g+' 格')); });
+    L.forEach(function(l){
+      tb.appendChild(el('div',{class:'lgl'}, '第 '+l+' 層'));
+      C.forEach(function(g){ var b = G[l+'|'+g]; tb.appendChild(b ? locCell(b, br, f) : el('div',{class:'lcell none'})); });
     });
-    if (!codes.length) td.appendChild(el('div',{class:'empty'},'這一格還沒有綁定商品'));
-  });
-  // 勾選欄：只對儲位列（明細列不算）
-  var keys = [];
-  [].forEach.call(t.tBodies[0].rows, function(r, i){ keys.push(i%2===0 ? bins[i/2].bin : undefined); });
-  if (bins.length) checkCol(t, keys, f.sel, function(n){ info.textContent='已勾選 '+n+' 格｜共 '+bins.length+' 格'; });
-  else { info.textContent='尚未建立儲位'; tr(t,[mgr?'請用上方「批次新增儲位」建立，例如 A 區 1–5 架、每架 1–4 層':'尚未建立儲位，請主管新增','','',''],[0,0,0,0]); }
-  c.appendChild(el('div',{class:'scroll fixlist'},t));
-
-  var unb = S.items.filter(function(it){ return it.status!=='停用' && stockAt(it.code, br) > 0 && !binOf(it.code, br); });
-  c.appendChild(el('div',{class:'hint'}, '本廠有庫存但還沒綁儲位：'+unb.length+' 項'+(unb.length?'（'+unb.slice(0,8).map(function(it){return it.name;}).join('、')+(unb.length>8?'…':'')+'）':'')));
+    gl.appendChild(el('div',{class:'scroll'},tb));
+    var zl = el('button',{class:'btn g s',style:'margin-top:12px'},'🏷 下載'+zlabel(f.tab)+'全部標籤');
+    zl.onclick=function(){ binLabels(br, bins.filter(function(b){ return String(b.bin).indexOf(f.tab+'-')===0; })); };
+    gl.appendChild(zl);
+  }
+  wrap.appendChild(gl);
+  wrap.appendChild(locSide(br, f, mgr));
+  c.appendChild(wrap);
   v.appendChild(c);
+  locUnbound(v, br);
+}
+function locCell(b, br, f){
+  var codes = itemsInBin(b.bin, br), on = f.cell === b.bin;
+  var m = String(b.bin).match(/^([^-]+)-(\d+)-(\d+)$/);
+  var x = el('button',{class:'lcell'+(codes.length?' has':' emp')+(on?' sel':'')});
+  x.appendChild(el('span',{class:'lcode'}, b.bin));
+  if (codes.length) { x.appendChild(el('b',{class:'lnum'}, String(codes.length))); x.appendChild(el('span',{class:'lsub'},'樣商品')); }
+  else x.appendChild(el('span',{class:'lsub'},'空格'));
+  x.title = b.note || '';
+  x.onclick = function(){ f.cell = on ? null : b.bin; render(); };
+  return x;
+}
+function locSide(br, f, mgr){
+  var sd = el('div',{class:'locside'});
+  if (!f.cell) { sd.appendChild(el('div',{class:'lsel'},'點左邊的格子')); sd.appendChild(el('div',{class:'hint',style:'margin:0'},'可以看這一格放了哪些商品、掃碼加商品或列印這一格的標籤。')); return sd; }
+  var b = binsOf(br).filter(function(x){ return x.bin===f.cell; })[0]; if (!b) { f.cell=null; return sd; }
+  var m = String(b.bin).match(/^([^-]+)-(\d+)-(\d+)$/);
+  sd.appendChild(el('div',{class:'hint',style:'margin:0'},'選取的儲位'));
+  sd.appendChild(el('div',{class:'lsel'}, b.bin));
+  sd.appendChild(el('div',{class:'hint',style:'margin:0'}, (m ? zlabel(m[1])+' 第 '+(+m[2])+' 層 第 '+(+m[3])+' 格' : '其他儲位') + (b.note ? '｜'+b.note : '')));
+  var codes = itemsInBin(b.bin, br);
+  var lst = el('div',{class:'lsitems'});
+  lst.appendChild(el('b',{}, codes.length ? '這格放的商品（'+codes.length+'）' : '這格還沒放商品'));
+  codes.forEach(function(cd){
+    var it = S.itemMap[cd] || {code:cd, name:cd};
+    var row = el('div',{class:'binitem'}); row.appendChild(itemCell(it, stockAt(cd, br)));
+    var x = el('button',{class:'btn g s lsrm'},'移除');
+    x.onclick=function(){ api('unbindLoc',{branch:br, codes:[cd]}).then(function(rr){ S.locs=rr.locs; toast('已從 '+b.bin+' 移除 '+it.name); render(); }).catch(function(e){ toast(msg(e),true); }); };
+    row.appendChild(x); lst.appendChild(row);
+  });
+  sd.appendChild(lst);
+  var sc = el('button',{class:'btn y'},'📷 掃碼加商品到這格'); sc.onclick=function(){ scanBind(b.bin); }; sd.appendChild(sc);
+  var lb = el('button',{class:'btn g'},'🏷 列印這格標籤'); lb.onclick=function(){ binLabels(br, [b]); }; sd.appendChild(lb);
+  if (mgr) {
+    var db = el('button',{class:'btn r s'},'刪除這格儲位');
+    db.onclick=function(){
+      if (db.dataset.ok!=='1'){ db.dataset.ok='1'; db.textContent='再按一次確認刪除'+(codes.length?'（解除 '+codes.length+' 項綁定）':''); setTimeout(function(){ db.dataset.ok=''; db.textContent='刪除這格儲位'; },5000); return; }
+      db.disabled=true;
+      api('deleteLocs',{branch:br, bins:[b.bin]}).then(function(r){ S.locs=r.locs; f.cell=null; toast('已刪除 '+b.bin); render(); }).catch(function(e){ db.disabled=false; toast(msg(e),true); });
+    };
+    sd.appendChild(db);
+  }
+  return sd;
+}
+function locAddPanel(br, f){
+  var box = el('div',{class:'locadd'});
+  var g = el('div',{class:'locgen'});
+  g.appendChild(el('b',{},'批次新增'));
+  var z = el('input',{placeholder:'A 或 電子區',maxlength:'6'}); z.value=f.zone; z.style.width='110px';
+  if (f.l1 === undefined) { f.l1=1; f.l2=3; f.g1=1; f.g2=5; }
+  var l1 = el('input',{type:'number',min:'1'}); l1.value=f.l1; var l2 = el('input',{type:'number',min:'1'}); l2.value=f.l2;
+  var c1 = el('input',{type:'number',min:'1'}); c1.value=f.g1; var c2 = el('input',{type:'number',min:'1'}); c2.value=f.g2;
+  [l1,l2,c1,c2].forEach(function(x){ x.style.width='64px'; });
+  var pv = el('span',{class:'hint',style:'margin:0'});
+  function gen(){
+    f.zone=z.value.trim().toUpperCase(); f.l1=+l1.value; f.l2=+l2.value; f.g1=+c1.value; f.g2=+c2.value;
+    var out=[]; if (!f.zone || !(f.l1>0) || !(f.l2>=f.l1) || !(f.g1>0) || !(f.g2>=f.g1)) return out;
+    for (var l=f.l1;l<=f.l2;l++) for (var g=f.g1;g<=f.g2;g++) out.push(f.zone+'-'+l+'-'+g);
+    return out;
+  }
+  function prev(){ var o=gen(); pv.textContent = o.length ? '共 '+o.length+' 格（'+zlabel(f.zone)+' '+(f.l2-f.l1+1)+' 層 × 每層 '+(f.g2-f.g1+1)+' 格）：'+o[0]+(o.length>1?' … '+o[o.length-1]:'') : '請填寫區、層、格'; }
+  [z,l1,l2,c1,c2].forEach(function(x){ x.oninput=prev; });
+  var add = el('button',{class:'btn p s'},'新增');
+  add.onclick=function(){
+    var o=gen(); if(!o.length){ toast('請填寫區、層、格',true); return; }
+    add.disabled=true;
+    api('saveLocs',{branch:br, bins:o.map(function(b){return {bin:b};})}).then(function(r){ S.locs=r.locs; f.tab=f.zone; toast('新增 '+r.added+' 格'+(r.skipped?'，已存在略過 '+r.skipped+' 格':'')); render(); })
+      .catch(function(e){ add.disabled=false; toast(msg(e),true); });
+  };
+  g.appendChild(el('span',{},'區名')); g.appendChild(z);
+  g.appendChild(el('span',{},'第')); g.appendChild(l1); g.appendChild(el('span',{},'到')); g.appendChild(l2); g.appendChild(el('span',{},'層，每層第'));
+  g.appendChild(c1); g.appendChild(el('span',{},'到')); g.appendChild(c2); g.appendChild(el('span',{},'格'));
+  g.appendChild(add); g.appendChild(pv);
+  box.appendChild(g); prev();
+  var g2 = el('div',{class:'locgen'});
+  g2.appendChild(el('b',{},'單格新增'));
+  var one = el('input',{placeholder:'例：B-2-3 或 地板區'}); one.style.width='170px';
+  var note = el('input',{placeholder:'說明（選填）'}); note.style.width='170px';
+  var add1 = el('button',{class:'btn g s'},'新增');
+  add1.onclick=function(){
+    if(!one.value.trim()){ toast('請輸入儲位代碼',true); return; }
+    api('saveLocs',{branch:br, bins:[{bin:one.value, note:note.value}]}).then(function(r){ S.locs=r.locs; toast(r.added?'已新增':'此儲位已存在'); render(); }).catch(function(e){ toast(msg(e),true); });
+  };
+  g2.appendChild(one); g2.appendChild(note); g2.appendChild(add1);
+  box.appendChild(g2);
+  box.appendChild(el('div',{class:'hint'},'儲位代碼格式：區-層-格，例如 A-2-1 是 A 區第 2 層第 1 格，電子區-1-3 是電子區第 1 層第 3 格（層由上往下數，格由左往右數）。不是貨架的位置（地板區、門口）用單格新增，會放在「其他儲位」。'));
+  return box;
+}
+function locUnbound(v, br){
+  var unb = S.items.filter(function(it){ return it.status!=='停用' && stockAt(it.code, br) > 0 && !binOf(it.code, br); });
+  if (!unb.length) return;
+  var w = el('div',{class:'card locwarn'});
+  var t = el('div',{class:'row',style:'align-items:center;margin:0'});
+  t.appendChild(el('b',{}, '⚠ '+unb.length+' 項有庫存但沒放儲位：'));
+  t.appendChild(el('span',{style:'flex:1;min-width:200px'}, unb.slice(0,8).map(function(it){return it.name;}).join('、')+(unb.length>8?' …':'')));
+  var go = el('button',{class:'btn y'},'去綁定'); go.onclick=function(){ scanBind(); };
+  t.appendChild(go); w.appendChild(t); v.appendChild(w);
 }
 
 /** 掃碼綁定：掃儲位設定目前格位，接著掃商品就綁到這一格 */
-function scanBind(){
-  var cur = '';
+function scanBind(preset){
+  var cur = preset || '';
   openScanner({ title:'掃碼綁定儲位｜'+bname(S.branch), continuous:true,
-    hint:'先掃貨架上的儲位標籤，再掃這一格的商品標籤；換格時再掃下一個儲位。',
+    hint: preset ? '目前儲位 '+preset+'，直接掃商品；要換格再掃其他儲位標籤。' : '先掃貨架上的儲位標籤，再掃這一格的商品標籤；換格時再掃下一個儲位。',
     onCode:function(text){
       var L = parseLoc(text);
       if (L) {
@@ -2267,6 +2588,240 @@ function binLabels(br, list){
   }
   toast('完成 '+list.length+' 張儲位標籤，共 '+pages+' 頁（A4）');
 }
+
+/* ================= 改裝工單 ================= */
+/* 工單二維碼：WO|工單號。掃工單 → 掃料領料；結案後算出這台車的用料成本 */
+function loadJobs(){ return api('jobs').then(function(r){ S.jobs = r; render(); }).catch(function(e){ toast(msg(e), true); }); }
+function openJob(no){
+  S.jobSel = no; S.job = null; S.jobRet = null; go('jobs');
+  return api('job',{no:no}).then(function(r){ S.job = r; render(); }).catch(function(e){ S.jobSel = null; toast(msg(e), true); render(); });
+}
+function scanJob(){
+  openScanner({ title:'掃工單二維碼', hint:'對準貼在車上或工單夾的工單二維碼',
+    onCode:function(text){
+      var t = String(text||'').trim().toUpperCase(), m = t.match(/^WO\|(.+)$/) || t.match(/^(WO-\d{8}-\d{3})$/);
+      if (!m) throw new Error('這不是工單二維碼：'+text);
+      closeScanner(); openJob(m[1]); return '開啟 '+m[1];
+    } });
+}
+function jobTitle(j){ return j.customer + (j.plate ? '｜'+j.plate : ''); }
+function vJobs(v){
+  if (S.jobSel) return vJobDetail(v);
+  var top = el('div',{class:'pohead'});
+  var tt = el('div'); tt.appendChild(el('h1',{},'改裝工單'));
+  tt.appendChild(el('div',{class:'rvsub'},'一台車一張工單。掃工單二維碼後再掃零件領料，用料成本會記到這台車。'));
+  top.appendChild(tt);
+  var bx = el('div',{class:'row',style:'margin:0;gap:8px'});
+  var sj = el('button',{class:'btn y scanbtn'},'📷 掃工單'); sj.onclick = scanJob; bx.appendChild(sj);
+  var nb = el('button',{class:'btn p'}, S.jobNew ? '收起' : '＋ 開新工單'); nb.onclick=function(){ S.jobNew = !S.jobNew; render(); }; bx.appendChild(nb);
+  top.appendChild(bx); v.appendChild(top);
+  if (S.jobNew) v.appendChild(jobForm(null));
+  if (!S.jobs) { v.appendChild(el('div',{class:'empty'},'讀取中…')); loadJobs(); return; }
+  var f = S.forms.jobList = S.forms.jobList || {st:'施工中', q:''};
+  var c = card('');
+  var fr = el('div',{class:'row',style:'margin:0 0 10px;align-items:center'});
+  ['施工中','已結案','全部'].forEach(function(st){
+    var n = st==='全部' ? S.jobs.length : S.jobs.filter(function(j){ return j.status===st; }).length;
+    var b = el('button',{class:'btn '+(f.st===st?'p':'g')}, st+'（'+n+'）'); b.onclick=function(){ f.st=st; render(); }; fr.appendChild(b);
+  });
+  var q = el('input',{placeholder:'🔍 搜尋客戶、車牌、工單號、師傅',style:'flex:1;min-width:200px'}); q.value=f.q;
+  q.oninput=function(){ f.q=q.value; draw(); }; fr.appendChild(q);
+  c.appendChild(fr);
+  var box = el('div'); c.appendChild(box);
+  function draw(){
+    box.innerHTML='';
+    var kw = f.q.trim().toLowerCase();
+    var ls = S.jobs.filter(function(j){ return (f.st==='全部' || j.status===f.st) &&
+      (!kw || [j.no,j.customer,j.plate,j.model,j.tech,j.orderNo].join(' ').toLowerCase().indexOf(kw)>=0); });
+    if (!ls.length) { box.appendChild(el('div',{class:'empty'}, S.jobs.length ? '沒有符合的工單' : '還沒有工單，按「＋ 開新工單」建立')); return; }
+    ls.forEach(function(j){
+      var r = el('button',{class:'jobrow'});
+      r.appendChild(el('span',{class:'podot '+(j.status==='施工中'?'part':'wait')}));
+      var t = el('span',{class:'jt'});
+      t.appendChild(el('b',{}, jobTitle(j)));
+      t.appendChild(el('span',{class:'trs'}, [j.model, j.tech?'師傅 '+j.tech:'', j.due?'預計交車 '+j.due:'', bname(j.branch)].filter(String).join('｜')));
+      t.appendChild(el('span',{class:'trs'}, j.no+'｜'+j.created));
+      r.appendChild(t);
+      var m = el('span',{class:'jm'}); m.appendChild(el('b',{}, money(j.cost))); m.appendChild(el('span',{class:'trs'},'用料 '+j.items+' 項'));
+      r.appendChild(m);
+      r.appendChild(el('span',{class:'tag '+(j.status==='施工中'?'':'green')}, j.status));
+      r.onclick=function(){ openJob(j.no); };
+      box.appendChild(r);
+    });
+  }
+  draw(); v.appendChild(c);
+}
+function jobForm(j){
+  var d = j ? {branch:j.branch, customer:j.customer, plate:j.plate, model:j.model, orderNo:j.orderNo, tech:j.tech, due:String(j.due||'').replace(/\//g,'-'), price:j.price||'', note:j.note}
+            : (S.forms.jobNew = S.forms.jobNew || {branch:S.branch});
+  var c = card(j ? '修改工單資料' : '開新工單');
+  var g = el('div',{class:'grid'});
+  function fld(key, label, ph, type){
+    var l = el('label',{class:'f'}, label), i;
+    if (type==='branch') { i = el('select'); myBranches().forEach(function(b){ i.appendChild(el('option',{value:b.code},b.name)); }); i.value = d.branch||S.branch; d.branch = i.value; if (j) i.disabled = true; }
+    else { i = el('input',{placeholder:ph||'', type:type||'text'}); i.value = d[key]||''; }
+    if (key==='tech') { i.setAttribute('list','jobStaff'); var dl = el('datalist',{id:'jobStaff'}); (S.staff||[]).forEach(function(n){ dl.appendChild(el('option',{value:n})); }); l.appendChild(dl); }
+    i.oninput = i.onchange = function(){ d[key] = i.value; };
+    l.appendChild(i); g.appendChild(l);
+  }
+  fld('branch','施工廠別','', 'branch');
+  fld('customer','客戶（必填）','例：○○清潔社');
+  fld('plate','車牌','例：KEA-1234');
+  fld('model','車型','例：3.5 噸灑水車');
+  fld('orderNo','訂購單號','選填');
+  fld('tech','負責師傅','選擇或輸入');
+  fld('due','預計交車','', 'date');
+  if (isMgr()) fld('price','售價（未稅，只有主管看得到）','用來算毛利', 'number');
+  fld('note','備註','選填');
+  c.appendChild(g);
+  var bar = el('div',{class:'bar'});
+  if (j) { var cx = el('button',{class:'btn g'},'取消'); cx.onclick=function(){ S.jobEdit=false; render(); }; bar.appendChild(cx); }
+  var ok = el('button',{class:'btn p'}, j ? '儲存' : '建立工單');
+  ok.onclick=function(){
+    if (!String(d.customer||'').trim()) { toast('請輸入客戶', true); return; }
+    ok.disabled = true;
+    api('woSave',{no: j ? j.no : '', data:d}).then(function(r){
+      toast(j ? '已儲存 '+r.no : '已開工單 '+r.no+'，記得印工單二維碼貼在車上');
+      S.jobs = null; S.jobEdit = false;
+      if (!j) { S.forms.jobNew = null; S.jobNew = false; }
+      return openJob(r.no);
+    }).catch(function(e){ ok.disabled=false; toast(msg(e), true); });
+  };
+  bar.appendChild(ok); c.appendChild(bar);
+  return c;
+}
+function vJobDetail(v){
+  var back = el('button',{class:'btn g s',style:'margin-bottom:12px'},'← 工單列表');
+  back.onclick=function(){ S.jobSel=null; S.job=null; S.jobs=null; S.jobEdit=false; render(); };
+  v.appendChild(back);
+  var j = S.job;
+  if (!j) { v.appendChild(el('div',{class:'empty'},'讀取工單 '+S.jobSel+'…')); return; }
+  var open = j.status === '施工中';
+  // 車輛資料
+  var hd = el('div',{class:'jobhd'});
+  var l = el('div',{class:'jl'});
+  l.appendChild(el('div',{class:'p4lbl'}, j.no+'｜'+bname(j.branch)));
+  l.appendChild(el('div',{class:'jcus'}, j.customer));
+  if (j.plate) l.appendChild(el('div',{class:'jplate'}, j.plate));
+  l.appendChild(el('div',{class:'p4supinfo'}, [j.model, j.orderNo?'訂購單 '+j.orderNo:'', j.tech?'師傅 '+j.tech:'', j.due?'預計交車 '+j.due:''].filter(String).join('｜') || '—'));
+  if (j.note) l.appendChild(el('div',{class:'p4small'}, j.note));
+  hd.appendChild(l);
+  var rt = el('div',{class:'jr'});
+  rt.appendChild(el('span',{class:'tag '+(open?'':'green'),style:'font-size:15px'}, j.status + (j.closedAt?'（'+j.closedAt+' '+j.closedBy+'）':'')));
+  var qb = el('button',{class:'btn y'},'🏷 工單二維碼'); qb.onclick=function(){ jobLabel(j); }; rt.appendChild(qb);
+  if (open || isMgr()) { var eb = el('button',{class:'btn g'},'修改資料'); eb.onclick=function(){ S.jobEdit=!S.jobEdit; render(); }; rt.appendChild(eb); }
+  if (open) {
+    var cb = el('button',{class:'btn jdone'},'完工結案');
+    cb.onclick=function(){
+      if (cb.dataset.ok!=='1'){ cb.dataset.ok='1'; cb.textContent='再按一次確認結案（結案後不能再領料）'; setTimeout(function(){ cb.dataset.ok=''; cb.textContent='完工結案'; },5000); return; }
+      cb.disabled=true;
+      api('woStatus',{no:j.no, status:'已結案'}).then(function(){ toast('已結案 '+j.no); return openJob(j.no); }).catch(function(e){ cb.disabled=false; toast(msg(e),true); });
+    };
+    rt.appendChild(cb);
+  } else if (isMgr()) {
+    var rb = el('button',{class:'btn g'},'重新開啟');
+    rb.onclick=function(){ api('woStatus',{no:j.no, status:'施工中'}).then(function(){ toast('已重新開啟 '+j.no); return openJob(j.no); }).catch(function(e){ toast(msg(e),true); }); };
+    rt.appendChild(rb);
+  }
+  hd.appendChild(rt);
+  v.appendChild(hd);
+  if (S.jobEdit) v.appendChild(jobForm(j));
+  // 成本
+  var k = el('div',{class:'kpis'});
+  k.appendChild(kpi('用料成本', money(j.cost), 'main'));
+  k.appendChild(kpi('用料品項', j.usage.length+' 項'));
+  if (isMgr()) {
+    if (j.price) { var gp = j.price - j.cost; k.appendChild(kpi('售價（未稅）', money(j.price))); k.appendChild(kpi('毛利', money(gp)+'（'+Math.round(gp/j.price*100)+'%）', gp<0?'warn':'')); }
+    else k.appendChild(kpi('毛利', '填售價後顯示'));
+  }
+  v.appendChild(k);
+  // 領料
+  if (open) {
+    var f = getForm('woIssue');
+    if (f.jobNo !== j.no) { f = newForm('woIssue'); f.jobNo = j.no; }
+    f.head.branch = j.branch;
+    docForm(v,'woIssue',{
+      title:'領料到這台車', action:'woIssue', submit:'確認領料', head:[], cols:[],
+      showStock:'branch', serialFrom:'branch',
+      hint:'掃零件標籤或搜尋加入：泵浦、馬達掃序號，一台一筆；螺絲、水管輸入數量。成本以當下平均成本計算。',
+      build:function(){ return {no:j.no}; },
+      onDone:function(){ var x = getForm('woIssue'); x.jobNo = j.no; openJob(j.no); }
+    });
+  }
+  // 用料清單
+  var uc = card('這台車的用料');
+  if (!j.usage.length) uc.appendChild(el('div',{class:'empty'},'還沒有領料'));
+  else {
+    var t = table(['品名','數量','設備序號','成本'].concat(open?['退料']:[]));
+    j.usage.forEach(function(u){
+      var it = S.itemMap[u.code] || {code:u.code, name:u.name, unit:u.unit};
+      var cells = [itemCell(it), fmtQ(u.qty)+' '+(u.unit||''), u.sns.join('、')||'—', money(u.cost)];
+      if (open) { var b = el('button',{class:'btn g s'},'退料'); b.onclick=function(){ S.jobRet = {code:u.code, qty:'', sns:{}}; render(); }; cells.push(b); }
+      tr(t, cells, [0,1,0,1].concat(open?[0]:[]));
+    });
+    uc.appendChild(el('div',{class:'scroll'},t));
+    if (open && S.jobRet) uc.appendChild(jobReturnBox(j));
+  }
+  v.appendChild(uc);
+  // 領退紀錄
+  if (j.lines.length) {
+    var dc = el('details',{class:'card'});
+    dc.appendChild(el('summary',{style:'font-weight:700;cursor:pointer'},'領料、退料紀錄（'+j.lines.length+' 筆）'));
+    var t2 = table(['時間','類型','品名','數量','序號','人員']);
+    j.lines.slice().reverse().forEach(function(x){ tr(t2,[x.time, x.type, x.name, fmtQ(x.qty), x.sn||'', x.by],[0,0,0,1,0,0]); });
+    dc.appendChild(el('div',{class:'scroll'},t2));
+    v.appendChild(dc);
+  }
+}
+function jobReturnBox(j){
+  var R = S.jobRet, u = j.usage.filter(function(x){ return x.code===R.code; })[0];
+  var box = el('div',{class:'editbar',style:'margin-top:12px;flex-wrap:wrap'});
+  if (!u) { S.jobRet = null; return box; }
+  var it = S.itemMap[u.code] || {name:u.name};
+  box.appendChild(el('b',{style:'width:100%'},'退料：'+it.name+'（這台車目前用了 '+fmtQ(u.qty)+' '+(u.unit||'')+'）'));
+  if (u.sns.length) {
+    u.sns.forEach(function(sn){
+      var lb = el('label',{class:'cb'}); var ck = el('input',{type:'checkbox'}); ck.checked = !!R.sns[sn];
+      ck.onchange=function(){ if (ck.checked) R.sns[sn]=1; else delete R.sns[sn]; };
+      lb.appendChild(ck); lb.appendChild(document.createTextNode(' '+sn)); box.appendChild(lb);
+    });
+  } else {
+    var qi = el('input',{type:'number',min:'0',step:'any',placeholder:'退回數量',style:'width:140px'}); qi.value = R.qty;
+    qi.oninput=function(){ R.qty = qi.value; }; box.appendChild(qi);
+  }
+  var cx = el('button',{class:'btn g s'},'取消'); cx.onclick=function(){ S.jobRet=null; render(); };
+  var ok = el('button',{class:'btn p s'},'確認退回庫存');
+  ok.onclick=function(){
+    var sns = Object.keys(R.sns), q = sns.length || Number(R.qty) || 0;
+    if (!(q>0)) { toast(u.sns.length ? '請勾選要退的序號' : '請輸入退回數量', true); return; }
+    ok.disabled = true;
+    api('woReturn',{no:j.no, requestId:rid(), lines:[{code:u.code, qty:q, serials:sns}]}).then(function(){
+      toast('已退回 '+it.name+' '+fmtQ(q)); S.jobRet=null; refresh(); return openJob(j.no);
+    }).catch(function(e){ ok.disabled=false; toast(msg(e),true); });
+  };
+  box.appendChild(cx); box.appendChild(ok);
+  return box;
+}
+function jobLabel(j){
+  var cv = document.createElement('canvas'); cv.width = 900; cv.height = 420;
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,900,420); ctx.strokeStyle='#1F3864'; ctx.lineWidth=6; ctx.strokeRect(3,3,894,414);
+  var qr = qrcode(0,'M'); qr.addData('WO|'+j.no, 'Byte'); qr.make();
+  var n = qr.getModuleCount(), size = 360, cell = Math.floor(size/(n+2)), off = 30;
+  ctx.fillStyle='#000';
+  for (var r=0;r<n;r++) for (var c=0;c<n;c++) if (qr.isDark(r,c)) ctx.fillRect(off+(c+1)*cell, off+(r+1)*cell, cell, cell);
+  var x = 420, w = 450;
+  ctx.textBaseline='top';
+  ctx.fillStyle='#8a93a6'; ctx.font='bold 26px "Noto Sans TC",sans-serif'; ctx.fillText('日帝水車｜改裝工單', x, 34);
+  function fit(t, fs, color, y, bold){ ctx.font=(bold?'bold ':'')+fs+'px "Noto Sans TC",sans-serif'; while (ctx.measureText(t).width > w && fs > 18) { fs -= 2; ctx.font=(bold?'bold ':'')+fs+'px "Noto Sans TC",sans-serif'; } ctx.fillStyle=color; ctx.fillText(t, x, y); return fs; }
+  fit(j.customer, 46, '#1B2230', 80, true);
+  if (j.plate) fit(j.plate, 60, '#1F3864', 145, true);
+  fit([j.model, j.tech?'師傅 '+j.tech:''].filter(String).join('｜'), 26, '#333', 225, false);
+  fit(j.due ? '預計交車 '+j.due : '', 26, '#333', 262, false);
+  ctx.fillStyle='#1F3864'; ctx.font='bold 30px Consolas,monospace'; ctx.fillText(j.no, x, 340);
+  saveCanvas(cv, '工單_'+j.no+'_'+(j.plate||j.customer)+'.png');
+}
+
 /* ================= 掃碼 ================= */
 /** 解析掃到的內容：新標籤「料號|序號」、舊系統「RD-xxxx | 品名」、或直接是序號 */
 function lookup(text){
@@ -2326,6 +2881,7 @@ function scanCount(){
     onClose:function(){ render(); } });
 }
 function fabScan(){
+  if (S.view==='jobs') return S.job && S.jobSel && S.job.status==='施工中' ? scanInto('woIssue') : scanJob();
   if (['purchase','sale','transfer','dropship'].indexOf(S.view)>=0) return scanInto(S.view);
   if (S.view==='count') return scanCount();
   openScanner({title:'掃碼查詢', onCode:function(text){ var r=lookup(text); if(!r) throw new Error('查無此碼：'+text); closeScanner(); S.forms.query={q:r.it.code}; go('query'); showHistory(r.it.code); return r.it.name; }});
