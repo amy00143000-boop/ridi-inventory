@@ -326,6 +326,32 @@ canvas.signpad{width:100%;height:170px;border:2px dashed var(--line);border-radi
 @media (max-width:700px){.poinfo{flex-basis:calc(100% - 30px)}.podet{margin-left:0}.pokpi-i .n{font-size:26px}}
 .btn.pono{background:#111;color:#fff;border:0;font-weight:700}
 .btn.pono:hover{background:#333}
+
+.rvsub{font-size:14px;color:#5A6476;margin-top:2px}
+.rvwrap{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.rvlist{flex:1 1 300px;max-width:360px;background:#fff;color:#1B2230;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(20,30,50,.08)}
+.rvlh{padding:14px 18px;font-weight:700;color:#5A6476;border-bottom:1px solid #EEF1F6}
+.rvitem{font-family:inherit;width:100%;text-align:left;background:#fff;border:0;border-left:6px solid transparent;border-top:1px solid #EEF1F6;padding:16px 18px;min-height:76px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#1B2230}
+.rvitem.on{background:#FFF6D6;border-left-color:#F5C518}
+.rvt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rvn{font-size:16px;font-weight:700}.rvc{font-size:13px;color:#5A6476}
+.rvd{font-size:22px;font-weight:900;color:#D9480F;white-space:nowrap}
+.rvmain{flex:999 1 560px;min-width:0;margin:0!important}
+.rvhd{font-size:22px;font-weight:900;margin-bottom:4px}
+.rvblk{border:2px solid #E3E8F1;border-radius:14px;padding:16px;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.rvblk.on{border-color:#F5C518;background:#FFFCF0}
+.rvchips{display:flex;gap:8px;flex-wrap:wrap}
+.rvchips .ch{background:#F3F5F9;color:#1B2230;border-radius:10px;padding:7px 12px;font-size:15px}
+.rvchips .ch.g{background:#EAF6EC;color:#2B6B37}.rvchips .ch.r{background:#FDEDE4;color:#A33A0A}.rvchips .ch.r b{font-size:19px}
+.rvq{font-size:15px;font-weight:700}
+.rvqrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rvqb{font-family:inherit;font-size:20px;font-weight:700;width:58px;min-height:54px;border:0;border-radius:12px;background:#E3E8F1;color:#1F3864;cursor:pointer}
+.rvqb.on{background:#F5C518;color:#1B2230}
+.rvqi{width:100px;min-height:54px;box-sizing:border-box;text-align:center;font-size:18px;border:2px solid #C9D2E1;border-radius:12px}
+.rvblk .snlist.rvsn{max-width:460px;margin:0;min-width:0}
+.btn.rvok{font-size:17px;padding:14px 26px}
+.blk-dark .rvblk{color:inherit}
+@media (max-width:700px){.rvlist{max-width:none}.rvqb{width:52px}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -1180,126 +1206,139 @@ function poListCard(mgrView){
 }
 function vReceive(v){
   var list = (S.stock && S.stock.openPO) || [];
-  var head = card('到貨點收');
-  head.appendChild(el('div',{class:'hint',style:'margin-top:0'},'步驟：① 勾選到貨的品項 ② 手動輸入到貨數量 ③ 序號品逐台手動輸入序號（也可掃碼） ④ 按「確認收貨」核對明細 ⑤ 按「確定入庫」。可以分批收，沒到的部分留著下次收。'));
-  if (!list.length) head.appendChild(el('div',{class:'empty'},'目前沒有要點收的採購單'));
-  v.appendChild(head);
+  var top = el('div',{class:'pohead'});
+  var tt = el('div'); tt.appendChild(el('h1',{},'到貨點收'));
+  tt.appendChild(el('div',{class:'rvsub'},'左邊挑單，右邊填這次到貨數量和設備序號，確認後簽名入庫'));
+  top.appendChild(tt); v.appendChild(top);
+  if (!list.length) { var e0 = card(''); e0.appendChild(el('div',{class:'empty'},'目前沒有要點收的採購單')); v.appendChild(e0); return; }
   S.forms.recv = S.forms.recv || {};
+  if (S.recvFocus) { S.recvSel = S.recvFocus; S.recvFocus = null; }
+  if (!list.some(function(P){ return P.no === S.recvSel; })) S.recvSel = list[0].no;
+  var wrapBox = el('div',{class:'rvwrap'});
+  // 左：採購單清單
+  var left = el('div',{class:'rvlist'});
+  left.appendChild(el('div',{class:'rvlh'},'待點收 '+list.length+' 張'));
   list.forEach(function(P){
-    var f = S.forms.recv[P.no] = S.forms.recv[P.no] || { requestId: rid(), qty:{}, sns:{} };
-    var c = card(P.no+'｜'+P.supplier+' → '+bname(P.branch));
-    if (S.recvFocus === P.no) { S.recvFocus = null; c.classList.add('pofocus'); setTimeout(function(){ c.scrollIntoView({behavior:'smooth', block:'start'}); }, 60); }
-    c.appendChild(el('div',{class:'hint',style:'margin-top:0'},'開單 '+P.time+'｜'+P.by+(P.note?'｜'+P.note:'')));
-    // 每一行：勾選「到貨」→ 手動輸入到貨數量；序號品再逐台手動輸入序號（也可用掃碼帶入）
-    f.on = f.on || {};
-    var t = table(['品名','訂購','已收','未收','到貨數量','序號']);
-    t.classList.add('rcvt');
-    var keys = [];
-    P.lines.forEach(function(l){
-      var it = S.itemMap[l.code] || {code:l.code, name:l.name};
-      var qCell = '', sCell = '';
-      if (l.remaining <= 0) {
-        qCell = el('span',{class:'tag green'},'已收齊'); keys.push(undefined);
-      } else {
-        keys.push(l.code);
-        var on = !!f.on[l.code];
-        if (on) {
-          var qn = el('input',{class:'rcvq',type:'number',min:'0',step:it.serial?'1':'any',inputmode:it.serial?'numeric':'decimal',placeholder:'手動輸入'});
-          if (f.qty[l.code]===undefined) f.qty[l.code] = l.remaining;
-          qn.value = f.qty[l.code];
-          qn.onchange = function(){ f.qty[l.code] = qn.value; if (it.serial) render(); };
-          qn.oninput = function(){ f.qty[l.code] = qn.value; };
-          qCell = qn;
-          if (it.serial) {
-            var n = Math.max(0, Math.floor(Number(f.qty[l.code])||0));
-            var sl = f.sns[l.code] = f.sns[l.code] || [];
-            sl.length = Math.min(sl.length, n);
-            sCell = el('div',{class:'snlist'});
-            for (var i=0;i<n;i++) (function(i){
-              var si = el('input',{placeholder:'第 '+(i+1)+' 台設備序號'});
-              si.value = sl[i] || '';
-              si.oninput = function(){ sl[i] = si.value.trim(); };
-              sCell.appendChild(snRow(si));
-            })(i);
-          } else sCell = el('span',{class:'hint',style:'margin:0'},'不需序號');
-        } else {
-          qCell = el('span',{class:'hint',style:'margin:0'},'勾選後輸入');
-          sCell = it.serial ? el('span',{class:'hint',style:'margin:0'},'序號品') : '';
-        }
-      }
-      var rr = tr(t,[itemCell(it), fmtQ(l.ordered), fmtQ(l.received), fmtQ(l.remaining), qCell, sCell],[0,0,0,0,0,0]);
-      for (var ci=1; ci<6; ci++) rr.cells[ci].classList.add('ctr');
-    });
-    checkCol(t, keys, f.on, null);
-    t.tHead.rows[0].cells[0].appendChild(el('div',{style:'font-size:11px'},'到貨'));
-    // 勾選或取消要重畫輸入格
-    [].forEach.call(t.querySelectorAll('th.ck input, td.ck input'), function(x){ x.addEventListener('change', function(){ setTimeout(render, 0); }); });
-    c.appendChild(el('div',{class:'scroll'},t));
-    var bar = el('div',{class:'bar'});
-    var sc = el('button',{class:'btn y'},'📷 掃碼點收');
-    sc.onclick=function(){
-      openScanner({ title:'掃碼點收｜'+P.no, continuous:true, onClose:function(){ render(); },
-        onCode:function(text){
-          var r = lookup(text); if (!r) throw new Error('查無此碼：'+text);
-          var pl = P.lines.filter(function(x){ return x.code===r.it.code; })[0];
-          if (!pl) throw new Error(r.it.name+' 不在這張採購單');
-          if (r.it.serial) {
-            if (!r.sn) throw new Error(r.it.name+' 是序號品項，請掃序號標籤或手動輸入序號');
-            var a = f.sns[pl.code] = f.sns[pl.code] || [];
-            if (a.indexOf(r.sn)>=0) throw new Error('序號 '+r.sn+' 已掃過');
-            a = a.filter(Boolean); f.sns[pl.code] = a;
-            if (a.length >= pl.remaining) throw new Error(r.it.name+' 已達未收數量 '+pl.remaining);
-            a.push(r.sn); f.on[pl.code] = 1; f.qty[pl.code] = a.length; return r.it.name+'｜序號 '+r.sn+'（'+a.length+'/'+pl.remaining+'）';
-          }
-          return { ask: { it:r.it, label:'本次收貨數量（未收 '+pl.remaining+'）', value: f.qty[pl.code]!==undefined ? f.qty[pl.code] : '', placeholder: String(pl.remaining),
-            apply:function(q){ if (q > pl.remaining) throw new Error('超過未收數量 '+pl.remaining); f.qty[pl.code] = q; f.on[pl.code] = 1; return r.it.name+' 本次 '+q+'/'+pl.remaining; } } };
-        } });
-    };
-    var all = el('button',{class:'btn g'},'全部到貨（照未收數量）');
-    all.onclick=function(){ P.lines.forEach(function(l){ if (l.remaining>0) { f.on[l.code]=1; f.qty[l.code]=l.remaining; } }); render(); };
-    var ok = el('button',{class:'btn p'},'確認收貨');
-    var sum = el('div',{class:'editbar hidden',style:'margin-top:10px'});
-    ok.onclick=function(){
-      var bad = [];
-      var lines = P.lines.map(function(l){
-        if (!f.on[l.code]) return {qty:0};
-        var it = S.itemMap[l.code] || {}, q = Number(f.qty[l.code])||0;
-        var sns = (f.sns[l.code]||[]).slice(0, q).map(function(x){ return String(x||'').trim(); });
-        if (q > l.remaining) bad.push(l.name+'：到貨 '+q+' 超過未收 '+l.remaining);
-        if (it.serial) {
-          var miss = 0; for (var i=0;i<q;i++) if (!sns[i]) miss++;
-          if (miss) bad.push(l.name+'：還有 '+miss+' 台沒填序號');
-          var dup = sns.filter(function(x,i){ return x && sns.indexOf(x)!==i; });
-          if (dup.length) bad.push(l.name+'：序號重複 '+dup.join('、'));
-          return {code:l.code, name:l.name, qty:q, serials:sns, unit:it.unit||''};
-        }
-        if (q > l.remaining) bad.push(l.name+'：本次 '+q+' 超過未收 '+l.remaining);
-        return {code:l.code, name:l.name, qty:q, serials:[], unit:it.unit||''};
-      }).filter(function(x){ return x.qty>0; });
-      if (bad.length) { toast(bad.join('；'), true); return; }
-      if (!lines.length) { toast('請先勾選到貨的品項並輸入數量', true); return; }
-      // 第一次按：列出本次到貨明細請確認；第二次按才入庫
-      if (ok.dataset.ok !== '1') {
-        ok.dataset.ok = '1'; ok.textContent = '確定入庫';
-        sum.innerHTML = ''; sum.classList.remove('hidden');
-        sum.appendChild(el('b',{},'請核對本次到貨：'));
-        lines.forEach(function(x){ sum.appendChild(el('div',{style:'width:100%'}, x.name+'　'+fmtQ(x.qty)+' '+x.unit+(x.serials.length?'（序號 '+x.serials.join('、')+'）':''))); });
-        sum.appendChild(el('div',{class:'hint',style:'width:100%;margin:0'},'數量正確，請填取貨員工、確認員工並簽名，再按「確定入庫」；要改的話直接修改上方數量，再按一次確認收貨。'));
-        f.sign = f.sign || {}; sum.appendChild(signBox(f.sign));
-        return;
-      }
-      var se = signErr(f.sign || {}); if (se) { toast(se, true); return; }
-      ok.disabled=true;
-      api('poReceive',{no:P.no, lines:lines, requestId:f.requestId, sign:{picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img}}).then(function(r){
-        toast((r.duplicate?'此次收貨已送出過：'+r.no:'已收貨入庫：'+r.no)+(r.warn?'；'+r.warn:''), !!r.warn); delete S.forms.recv[P.no]; return refresh();
-      }).catch(function(e){ ok.disabled=false; toast(msg(e),true); });
-    };
-    bar.appendChild(sc); bar.appendChild(all); bar.appendChild(ok);
-    c.appendChild(bar); c.appendChild(sum);
-    // 改數量後要重新確認
-    c.addEventListener('input', function(e){ if (e.target && e.target.closest && e.target.closest('.signbox')) return; if (ok.dataset.ok==='1') { ok.dataset.ok=''; ok.textContent='確認收貨'; sum.classList.add('hidden'); } });
-    v.appendChild(c);
+    var rem = 0; P.lines.forEach(function(l){ rem += Number(l.remaining)||0; });
+    var first = P.lines[0] || {}; var nm = (S.itemMap[first.code]||{name:first.name||''}).name;
+    var b = el('button',{class:'rvitem'+(P.no===S.recvSel?' on':'')});
+    var t = el('span',{class:'rvt'});
+    t.appendChild(el('span',{class:'rvn'}, P.supplier+'｜'+nm + (P.lines.length>1?' 等 '+P.lines.length+' 項':'')));
+    t.appendChild(el('span',{class:'rvc'}, P.no+'｜→ '+bname(P.branch)));
+    b.appendChild(t); b.appendChild(el('span',{class:'rvd'},'差 '+fmtQ(rem)));
+    b.onclick = function(){ S.recvSel = P.no; render(); };
+    left.appendChild(b);
   });
+  wrapBox.appendChild(left);
+  // 右：這張單要收的東西
+  var P = list.filter(function(x){ return x.no === S.recvSel; })[0];
+  var f = S.forms.recv[P.no] = S.forms.recv[P.no] || { requestId: rid(), qty:{}, sns:{} };
+  f.on = f.on || {};
+  var c = el('div',{class:'rvmain card'});
+  c.appendChild(el('div',{class:'rvhd'}, P.supplier+' → '+bname(P.branch)));
+  c.appendChild(el('div',{class:'hint',style:'margin-top:0'}, P.no+'｜開單 '+P.time+'｜'+P.by+(P.note?'｜'+P.note:'')));
+  P.lines.forEach(function(l){
+    var it = S.itemMap[l.code] || {code:l.code, name:l.name};
+    var blk = el('div',{class:'rvblk'+(Number(f.qty[l.code])>0?' on':'')});
+    blk.appendChild(itemCell(it));
+    var chips = el('div',{class:'rvchips'});
+    chips.appendChild(el('span',{class:'ch'},'訂購 '+fmtQ(l.ordered)));
+    chips.appendChild(el('span',{class:'ch g'},'已收 '+fmtQ(l.received)));
+    var cd = el('span',{class:'ch r'},'還差 '); cd.appendChild(el('b',{},fmtQ(l.remaining))); chips.appendChild(cd);
+    blk.appendChild(chips);
+    if (l.remaining <= 0) { blk.appendChild(el('span',{class:'tag green'},'已收齊')); c.appendChild(blk); return; }
+    blk.appendChild(el('div',{class:'rvq'},'這次到貨幾'+(it.unit||'個')+'？（沒到就留 0）'));
+    var qrow = el('div',{class:'rvqrow'});
+    var cur = Number(f.qty[l.code])||0, mx = Math.floor(Number(l.remaining)||0);
+    var picks = [0]; for (var k=1;k<=Math.min(mx,5);k++) picks.push(k);
+    picks.forEach(function(k){
+      var qb = el('button',{class:'rvqb'+(cur===k?' on':'')}, String(k));
+      qb.onclick = function(){ f.qty[l.code] = k; f.on[l.code] = k>0 ? 1 : 0; render(); };
+      qrow.appendChild(qb);
+    });
+    var qi = el('input',{class:'rvqi',type:'number',min:'0',step:it.serial?'1':'any',inputmode:it.serial?'numeric':'decimal',placeholder:'其他'});
+    if (cur && picks.indexOf(cur)<0) qi.value = cur;
+    qi.onchange = function(){ var q = Number(qi.value)||0; f.qty[l.code] = q; f.on[l.code] = q>0 ? 1 : 0; render(); };
+    qrow.appendChild(qi);
+    blk.appendChild(qrow);
+    if (it.serial && cur > 0) {
+      var n = Math.floor(cur), sl = f.sns[l.code] = f.sns[l.code] || [];
+      sl.length = Math.min(sl.length, n);
+      blk.appendChild(el('div',{class:'rvq'},'設備序號'));
+      var box = el('div',{class:'snlist rvsn'});
+      for (var i=0;i<n;i++) (function(i){
+        var si = el('input',{placeholder:'第 '+(i+1)+' 台設備序號'});
+        si.value = sl[i] || '';
+        si.oninput = function(){ sl[i] = si.value.trim(); };
+        box.appendChild(snRow(si));
+      })(i);
+      blk.appendChild(box);
+    }
+    c.appendChild(blk);
+  });
+  var bar = el('div',{class:'bar'});
+  var sc = el('button',{class:'btn y'},'📷 掃碼點收');
+  sc.onclick=function(){
+    openScanner({ title:'掃碼點收｜'+P.no, continuous:true, onClose:function(){ render(); },
+      onCode:function(text){
+        var r = lookup(text); if (!r) throw new Error('查無此碼：'+text);
+        var pl = P.lines.filter(function(x){ return x.code===r.it.code; })[0];
+        if (!pl) throw new Error(r.it.name+' 不在這張採購單');
+        if (r.it.serial) {
+          if (!r.sn) throw new Error(r.it.name+' 是序號品項，請掃序號標籤或手動輸入序號');
+          var a = f.sns[pl.code] = f.sns[pl.code] || [];
+          if (a.indexOf(r.sn)>=0) throw new Error('序號 '+r.sn+' 已掃過');
+          a = a.filter(Boolean); f.sns[pl.code] = a;
+          if (a.length >= pl.remaining) throw new Error(r.it.name+' 已達未收數量 '+pl.remaining);
+          a.push(r.sn); f.on[pl.code] = 1; f.qty[pl.code] = a.length; return r.it.name+'｜序號 '+r.sn+'（'+a.length+'/'+pl.remaining+'）';
+        }
+        return { ask: { it:r.it, label:'本次收貨數量（未收 '+pl.remaining+'）', value: f.qty[pl.code]!==undefined ? f.qty[pl.code] : '', placeholder: String(pl.remaining),
+          apply:function(q){ if (q > pl.remaining) throw new Error('超過未收數量 '+pl.remaining); f.qty[pl.code] = q; f.on[pl.code] = q>0?1:0; return r.it.name+' 本次 '+q+'/'+pl.remaining; } } };
+      } });
+  };
+  var all = el('button',{class:'btn g'},'全部到貨（照還差數量）');
+  all.onclick=function(){ P.lines.forEach(function(l){ if (l.remaining>0) { f.on[l.code]=1; f.qty[l.code]=l.remaining; } }); render(); };
+  var tot = 0; P.lines.forEach(function(l){ tot += Number(f.qty[l.code])||0; });
+  var ok = el('button',{class:'btn p rvok'}, tot ? '確認收貨（'+fmtQ(tot)+'）' : '確認收貨');
+  var sum = el('div',{class:'editbar hidden',style:'margin-top:10px'});
+  ok.onclick=function(){
+    var bad = [];
+    var lines = P.lines.map(function(l){
+      var it = S.itemMap[l.code] || {}, q = Number(f.qty[l.code])||0;
+      if (q <= 0) return {qty:0};
+      var sns = (f.sns[l.code]||[]).slice(0, q).map(function(x){ return String(x||'').trim(); });
+      if (q > l.remaining) bad.push(l.name+'：到貨 '+q+' 超過還差 '+l.remaining);
+      if (it.serial) {
+        var miss = 0; for (var i=0;i<q;i++) if (!sns[i]) miss++;
+        if (miss) bad.push(l.name+'：還有 '+miss+' 台沒填設備序號');
+        var dup = sns.filter(function(x,i){ return x && sns.indexOf(x)!==i; });
+        if (dup.length) bad.push(l.name+'：序號重複 '+dup.join('、'));
+        return {code:l.code, name:l.name, qty:q, serials:sns, unit:it.unit||''};
+      }
+      return {code:l.code, name:l.name, qty:q, serials:[], unit:it.unit||''};
+    }).filter(function(x){ return x.qty>0; });
+    if (bad.length) { toast(bad.join('；'), true); return; }
+    if (!lines.length) { toast('請先選這次到貨的數量', true); return; }
+    if (ok.dataset.ok !== '1') {
+      ok.dataset.ok = '1'; ok.textContent = '確定入庫';
+      sum.innerHTML = ''; sum.classList.remove('hidden');
+      sum.appendChild(el('b',{},'請核對本次到貨：'));
+      lines.forEach(function(x){ sum.appendChild(el('div',{style:'width:100%'}, x.name+'　'+fmtQ(x.qty)+' '+x.unit+(x.serials.length?'（序號 '+x.serials.join('、')+'）':''))); });
+      sum.appendChild(el('div',{class:'hint',style:'width:100%;margin:0'},'數量正確，請填取貨員工、確認員工並簽名，再按「確定入庫」；要改的話直接修改上方數量，再按一次確認收貨。'));
+      f.sign = f.sign || {}; sum.appendChild(signBox(f.sign));
+      return;
+    }
+    var se = signErr(f.sign || {}); if (se) { toast(se, true); return; }
+    ok.disabled=true;
+    api('poReceive',{no:P.no, lines:lines, requestId:f.requestId, sign:{picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img}}).then(function(r){
+      toast((r.duplicate?'此次收貨已送出過：'+r.no:'已收貨入庫：'+r.no)+(r.warn?'；'+r.warn:''), !!r.warn); delete S.forms.recv[P.no]; return refresh();
+    }).catch(function(e){ ok.disabled=false; toast(msg(e),true); });
+  };
+  bar.appendChild(sc); bar.appendChild(all); bar.appendChild(ok);
+  c.appendChild(bar); c.appendChild(sum);
+  c.addEventListener('input', function(e){ if (e.target && e.target.closest && e.target.closest('.signbox')) return; if (ok.dataset.ok==='1') { ok.dataset.ok=''; ok.textContent='確認收貨'; sum.classList.add('hidden'); } });
+  wrapBox.appendChild(c);
+  v.appendChild(wrapBox);
 }
 
 /* ---------- 盤點 ---------- */
