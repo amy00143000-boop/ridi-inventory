@@ -324,6 +324,8 @@ canvas.signpad{width:100%;height:170px;border:2px dashed var(--line);border-radi
 .polegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#5A6476;margin-top:12px}
 .pofocus{outline:3px solid #F5C518}
 @media (max-width:700px){.poinfo{flex-basis:calc(100% - 30px)}.podet{margin-left:0}.pokpi-i .n{font-size:26px}}
+.btn.pono{background:#111;color:#fff;border:0;font-weight:700}
+.btn.pono:hover{background:#333}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -1156,7 +1158,7 @@ function poListCard(mgrView){
       det.appendChild(el('div',{class:'hint'},'廠商確定不會再送時才按：已收的照算庫存，沒到的不再等，這張單從清單移除。'));
       var bar = el('div',{class:'bar'});
       var rs = el('input',{placeholder:'未到貨原因（例：廠商缺貨不送）'}); rs.style.cssText='flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:8px';
-      var b = el('button',{class:'btn g'},'沒到的不收了');
+      var b = el('button',{class:'btn pono'},'沒到的不收了');
       b.onclick=function(){
         if (!rs.value.trim()) { toast('請先填寫未到貨原因', true); return; }
         if (!b.dataset.ok) {
