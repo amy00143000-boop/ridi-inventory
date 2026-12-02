@@ -285,6 +285,17 @@ input.rcvq{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px
 .ocrres{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ocrres .btn{font-family:ui-monospace,Menlo,monospace}
 input.ocred{width:100%;box-sizing:border-box;font-size:18px;text-align:center;font-family:ui-monospace,Menlo,monospace;padding:10px;margin-bottom:10px}
+
+.signbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;width:100%;box-sizing:border-box}
+.signgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.signgrid label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.signgrid input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+canvas.signpad{width:100%;height:170px;border:2px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;display:block;margin-bottom:8px}
+.signrec{margin-top:8px;font-size:13px}
+@media (max-width:700px){.signgrid{grid-template-columns:1fr}}
+
+.suptbl td{vertical-align:top}
+.suptbl td:nth-child(3){min-width:200px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -338,7 +349,7 @@ var REMOTE = !HAS_GAS && typeof RIDI_API === 'string' && RIDI_API.indexOf('https
 var DEMO = !HAS_GAS && !REMOTE && (typeof Mock !== 'undefined');
 var VIEWS = [
   ['dash','庫存成本'],['po','採購單'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],
-  ['dropship','廠商直寄'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理'],['loc','儲位管理']
+  ['dropship','廠商直寄'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理'],['loc','儲位管理'],['sup','廠商名冊']
 ];
 
 /* ================= 呼叫後端 ================= */
@@ -445,7 +456,7 @@ function logout(){
 }
 
 function applyInit(r){
-  S.locs = r.locs || {bins:{}, map:{}};
+  S.locs = r.locs || {bins:{}, map:{}}; S.staff = r.staff || []; S.sups = r.sups || [];
   S.user = r.user; S.branches = r.branches; S.items = r.items; S.cats = r.cats || []; S.itemMap = {}; S.closeDate = r.closeDate || '';
   r.items.forEach(function(it){ S.itemMap[it.code] = it; });
 }
@@ -492,7 +503,7 @@ function render(){
   [].forEach.call(document.querySelectorAll('#nav button'), function(b){ b.classList.toggle('on', b.dataset.v===S.view); });
   var v = document.getElementById('view'); v.innerHTML = '';
   ({dash:vDash, po:vPO, receive:vReceive, purchase:vPurchase, sale:vSale, transfer:vTransfer, dropship:vDropship, count:vCount,
-    query:vQuery, docs:vDocs, items:vItems, loc:vLoc, home:vHome})[S.view](v);
+    query:vQuery, docs:vDocs, items:vItems, loc:vLoc, sup:vSup, home:vHome})[S.view](v);
 }
 
 /* ---------- 庫存成本總覽 ---------- */
@@ -616,6 +627,7 @@ function docForm(v, kind, cfg){
     } else {
       inp = el('input',{placeholder:h.ph||''}); inp.value = f.head[h.key]||'';
       inp.oninput = function(){ f.head[h.key] = inp.value; if (h.key==='supplier') f.supAuto = false; };
+      if (h.key==='supplier') { inp.setAttribute('list','supList'); lab.appendChild(supDatalist()); }
     }
     lab.appendChild(inp); g.appendChild(lab);
   });
@@ -664,6 +676,7 @@ function docForm(v, kind, cfg){
   if (f.lines.length) checkCol(t, lineKeys, f.selL, sbar.update);
   c.appendChild(sbar.el);
   c.appendChild(el('div',{class:'scroll'},t));
+  if (cfg.sign && !f.editOf) { f.sign = f.sign || {}; c.appendChild(signBox(f.sign)); }
   var bar = el('div',{class:'bar'});
   bar.appendChild(el('div',{class:'total'}, cfg.amountKey ? (cfg.amountLabel+' '+money(total)) : ('共 '+f.lines.length+' 項')));
   var clr = el('button',{class:'btn g'},'清空'); clr.onclick=function(){ newForm(kind); render(); };
@@ -680,7 +693,9 @@ function docForm(v, kind, cfg){
         if (dup.length) { toast(LI.name+'：設備序號重複 '+dup[0], true); return; }
       }
     }
+    if (cfg.sign && !f.editOf) { var se = signErr(f.sign); if (se) { toast(se, true); return; } }
     var payload = cfg.build(f);
+    if (cfg.sign && !f.editOf) payload.sign = {picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img};
     payload.lines = f.lines.map(function(l){
       var it = S.itemMap[l.code] || {};
       var ser = it.serial && !cfg.noSerial;
@@ -694,7 +709,7 @@ function docForm(v, kind, cfg){
     body.requestId = f.requestId;
     ok.disabled = true;
     api(action, body).then(function(r){
-      toast((r.duplicate?'此單已送出過：':(f.editOf?'已修改，新單號 ':'完成：'))+r.no);
+      toast((r.duplicate?'此單已送出過：':(f.editOf?'已修改，新單號 ':'完成：'))+r.no + (r.warn?'；'+r.warn:''), !!r.warn);
       newForm(kind); return refresh();
     }).catch(function(e){ ok.disabled=false; toast(msg(e), true); });
   };
@@ -720,6 +735,127 @@ function serialSlots(l, fromBranch){
     si.oninput = function(){ l.serials[i] = si.value.trim(); };
     box.appendChild(snRow(si));
   });
+  return box;
+}
+/* ===== 廠商名冊 ===== */
+function supDatalist(){
+  var dl = el('datalist',{id:'supList'});
+  (S.sups||[]).filter(function(x){ return x.status!=='停用'; }).forEach(function(x){ dl.appendChild(el('option',{value:x.name}, (x.full||'')+(x.phone?' '+x.phone.split(/[、,，]/)[0]:''))); });
+  return dl;
+}
+function vSup(v){
+  var f = getForm('sup'); f.q = f.q || '';
+  var mgr = isMgr();
+  if (f.edit) {
+    var e = f.edit, c0 = card(f.editOrig ? '修改廠商：'+f.editOrig : '新增廠商');
+    var g = el('div',{class:'grid'});
+    [['name','廠商簡稱（必填，叫貨用的名字）'],['full','公司全名（發票抬頭）'],['taxId','統一編號'],['contact','聯絡人'],['phone','電話'],['mail','信箱'],['terms','付款條件','例：月結90天'],['addr','地址'],['note','備註']].forEach(function(fd){
+      var inp = el('input',{placeholder:fd[2]||''}); inp.value = e[fd[0]]||'';
+      inp.oninput = function(){ e[fd[0]] = inp.value; };
+      g.appendChild(wrap(fd[1], inp));
+    });
+    var stl = el('label',{class:'cb',style:'align-self:end;padding:10px 0'}); var stc = el('input',{type:'checkbox'}); stc.checked = e.status==='停用';
+    stc.onchange = function(){ e.status = stc.checked ? '停用' : '使用中'; };
+    stl.appendChild(stc); stl.appendChild(document.createTextNode(' 停用（不再出現在廠商選單）')); g.appendChild(stl);
+    c0.appendChild(g);
+    var b0 = el('div',{class:'bar'});
+    var cx = el('button',{class:'btn g'},'取消'); cx.onclick = function(){ f.edit = null; render(); };
+    var sv = el('button',{class:'btn p'},'儲存');
+    sv.onclick = function(){
+      if (!String(e.name||'').trim()) { toast('請輸入廠商名稱', true); return; }
+      sv.disabled = true;
+      api('saveSup',{orig:f.editOrig||'', data:e}).then(function(r){ S.sups = r.sups; toast('已儲存：'+e.name); f.edit = null; render(); })
+        .catch(function(er){ sv.disabled = false; toast(msg(er), true); });
+    };
+    b0.appendChild(cx); b0.appendChild(sv); c0.appendChild(b0);
+    v.appendChild(c0);
+  }
+  var c = card('廠商名冊');
+  var top = el('div',{class:'grid'});
+  var q = el('input',{placeholder:'搜尋簡稱、公司全名、電話、統編、地址'}); q.value = f.q;
+  q.oninput = function(){ f.q = q.value; drawT(); }; liveSearch(q);
+  top.appendChild(wrap('搜尋', q));
+  if (mgr) { var nb = el('button',{class:'btn p',style:'align-self:end'},'＋ 新增廠商'); nb.onclick = function(){ f.edit = {status:'使用中'}; f.editOrig = ''; render(); window.scrollTo(0,0); }; top.appendChild(nb); }
+  c.appendChild(top);
+  var holder = el('div'); c.appendChild(holder);
+  // 料號主檔有寫、名冊還沒有的廠商
+  var have = {}; (S.sups||[]).forEach(function(x){ have[x.name] = 1; });
+  var miss = {}; S.items.forEach(function(it){ String(it.supplier||'').split(/[、,，;；]/).forEach(function(n){ n = n.trim(); if (n && !have[n]) miss[n] = (miss[n]||0)+1; }); });
+  var mk = Object.keys(miss).sort(function(a,b){ return miss[b]-miss[a]; });
+  function drawT(){
+    holder.innerHTML = '';
+    var list = (S.sups||[]).filter(function(x){ return kwMatch(f.q, x.name+' '+x.full+' '+x.contact+' '+x.phone+' '+x.taxId+' '+x.note+' '+x.addr+' '+x.mail); });
+    var cnt = {}; S.items.forEach(function(it){ String(it.supplier||'').split(/[、,，;；]/).forEach(function(n){ n=n.trim(); if (n) cnt[n]=(cnt[n]||0)+1; }); });
+    var t = table(['廠商','電話','地址','付款條件','統編','品項數','狀態'].concat(mgr?['']:[]));
+    t.classList.add('suptbl');
+    list.forEach(function(x){
+      var nm = el('div'); nm.appendChild(el('b',{},x.name)); if (x.full) nm.appendChild(el('div',{class:'code'},x.full)); if (x.note) nm.appendChild(el('div',{class:'code'},'備註：'+x.note));
+      var ph = el('div'); String(x.phone||'').split(/[、,，]/).filter(String).forEach(function(p){ ph.appendChild(el('div',{},el('a',{href:'tel:'+p.replace(/#.*$/,'').replace(/[^0-9+]/g,'')},p.trim()))); });
+      if (x.contact) ph.appendChild(el('div',{class:'code'},x.contact)); if (x.mail) ph.appendChild(el('div',{class:'code'},x.mail));
+      var cells = [nm, ph, x.addr, x.terms, x.taxId, String(cnt[x.name]||0), tag(x.status)];
+      if (mgr) { var eb = el('button',{class:'btn g s'},'編輯'); eb.onclick = function(){ f.edit = JSON.parse(JSON.stringify(x)); f.editOrig = x.name; render(); window.scrollTo(0,0); }; cells.push(eb); }
+      tr(t, cells, [0,0,0,0,0,1,0,0]);
+    });
+    if (!list.length) holder.appendChild(el('div',{class:'hint'}, (S.sups||[]).length ? '找不到符合的廠商' : '名冊還沒有廠商。'+(mgr?'可按「＋ 新增廠商」，或從下方主檔名單一鍵加入。':'')));
+    else holder.appendChild(el('div',{class:'scroll'},t));
+  }
+  drawT();
+  v.appendChild(c);
+  if (mgr && mk.length) {
+    var c2 = card('料號主檔有寫、名冊還沒有的廠商（'+mk.length+'）');
+    c2.appendChild(el('div',{class:'hint',style:'margin-top:0'},'點一下就帶入新增畫面，可先把名稱整理好（例：「金澤-球閥」改成「金澤」）再儲存。括號數字是主檔裡寫這個廠商的品項數。'));
+    var w = el('div',{class:'row'});
+    mk.forEach(function(n){ var b = el('button',{class:'btn g s'}, n+'（'+miss[n]+'）'); b.onclick = function(){ f.edit = {name:n, status:'使用中'}; f.editOrig = ''; render(); window.scrollTo(0,0); }; w.appendChild(b); });
+    c2.appendChild(w); v.appendChild(c2);
+  }
+}
+/* ===== 入庫簽收：取貨員工、確認員工、手寫簽名 ===== */
+function signErr(sg){
+  if (!String(sg.picker||'').trim()) return '請填寫取貨員工';
+  if (!String(sg.confirm||'').trim()) return '請填寫確認員工';
+  if (!sg.img) return '請確認員工在簽名框簽名';
+  return '';
+}
+function signBox(sg){
+  if (sg.confirm === undefined && S.user) sg.confirm = S.user.name;
+  var box = el('div',{class:'signbox'});
+  box.appendChild(el('b',{},'入庫簽收'));
+  var dl = el('datalist',{id:'staffList'}); (S.staff||[]).forEach(function(n){ dl.appendChild(el('option',{value:n})); });
+  box.appendChild(dl);
+  var g = el('div',{class:'signgrid'});
+  function fld(label, key, ph){
+    var w = el('label',{}, label);
+    var i = el('input',{placeholder:ph, list:'staffList'}); i.value = sg[key] || '';
+    i.oninput = function(){ sg[key] = i.value.trim(); };
+    w.appendChild(i); g.appendChild(w);
+  }
+  fld('取貨員工（誰把貨取回或收下）','picker','選擇或輸入姓名；廠商送到請填送貨人');
+  fld('確認員工（點收數量的人）','confirm','選擇或輸入姓名');
+  box.appendChild(g);
+  box.appendChild(el('div',{class:'hint',style:'margin:6px 0 4px'},'確認員工簽名（用手指或滑鼠在框內簽）'));
+  var cv = el('canvas',{class:'signpad'});
+  box.appendChild(cv);
+  var row = el('div',{class:'row'});
+  var clr = el('button',{class:'btn g',type:'button'},'清除重簽');
+  var st = el('span',{class:'hint',style:'margin:0'}, sg.img ? '已簽名' : '尚未簽名');
+  row.appendChild(clr); row.appendChild(st); box.appendChild(row);
+  var g2, drawing = false, dirty = false, last = null;
+  function setup(){
+    var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    var w = Math.max(260, Math.round(r.width || 500)), h = 170;
+    cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h+'px';
+    g2 = cv.getContext('2d'); g2.setTransform(dpr,0,0,dpr,0,0);
+    g2.fillStyle = '#fff'; g2.fillRect(0,0,w,h);
+    g2.lineWidth = 2.6; g2.lineCap = 'round'; g2.lineJoin = 'round'; g2.strokeStyle = '#111';
+    if (sg.img) { var im = new Image(); im.onload = function(){ g2.drawImage(im,0,0,w,h); }; im.src = sg.img; }
+  }
+  setTimeout(setup, 0);
+  function pt(e){ var r = cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  cv.addEventListener('pointerdown', function(e){ e.preventDefault(); drawing = true; last = pt(e); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); g2.beginPath(); g2.arc(last.x,last.y,1.2,0,7); g2.fillStyle='#111'; g2.fill(); dirty = true; });
+  cv.addEventListener('pointermove', function(e){ if (!drawing) return; e.preventDefault(); var p = pt(e); g2.beginPath(); g2.moveTo(last.x,last.y); g2.lineTo(p.x,p.y); g2.stroke(); last = p; dirty = true; });
+  function end(){ if (!drawing) return; drawing = false; if (dirty) { sg.img = cv.toDataURL('image/png'); st.textContent = '已簽名'; } }
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
+  clr.onclick = function(){ sg.img = ''; dirty = false; setup(); st.textContent = '尚未簽名'; };
   return box;
 }
 /* ===== 拍照辨識設備序號（手機瀏覽器內辨識，不上傳照片） ===== */
@@ -851,7 +987,7 @@ function serialEditor(l, fromBranch){
 
 function vPurchase(v){
   docForm(v,'purchase',{
-    title:'採購入庫', action:'purchase', submit:'確認入庫',
+    title:'採購入庫', action:'purchase', submit:'確認入庫', sign:true,
     head:[{key:'branch',label:'入庫廠別',type:'branch'},{key:'supplier',label:'廠商',ph:'例：瑞和'},{key:'refNo',label:'廠商出貨單號',ph:'選填'},{key:'free',label:'贈品／保固換新（不需單價）',type:'check',mgr:true}],
     cols:[{key:'price',label:'進價（未稅）'}], amountKey:'price', amountLabel:'進貨金額',
     defaultPrice:function(it){ return it.refCost||''; },
@@ -1066,18 +1202,20 @@ function vReceive(v){
         sum.innerHTML = ''; sum.classList.remove('hidden');
         sum.appendChild(el('b',{},'請核對本次到貨：'));
         lines.forEach(function(x){ sum.appendChild(el('div',{style:'width:100%'}, x.name+'　'+fmtQ(x.qty)+' '+x.unit+(x.serials.length?'（序號 '+x.serials.join('、')+'）':''))); });
-        sum.appendChild(el('div',{class:'hint',style:'width:100%;margin:0'},'數量正確請再按「確定入庫」；要改的話直接修改上方數量，再按一次確認收貨。'));
+        sum.appendChild(el('div',{class:'hint',style:'width:100%;margin:0'},'數量正確，請填取貨員工、確認員工並簽名，再按「確定入庫」；要改的話直接修改上方數量，再按一次確認收貨。'));
+        f.sign = f.sign || {}; sum.appendChild(signBox(f.sign));
         return;
       }
+      var se = signErr(f.sign || {}); if (se) { toast(se, true); return; }
       ok.disabled=true;
-      api('poReceive',{no:P.no, lines:lines, requestId:f.requestId}).then(function(r){
-        toast(r.duplicate?'此次收貨已送出過：'+r.no:'已收貨入庫：'+r.no); delete S.forms.recv[P.no]; return refresh();
+      api('poReceive',{no:P.no, lines:lines, requestId:f.requestId, sign:{picker:f.sign.picker, confirm:f.sign.confirm, img:f.sign.img}}).then(function(r){
+        toast((r.duplicate?'此次收貨已送出過：'+r.no:'已收貨入庫：'+r.no)+(r.warn?'；'+r.warn:''), !!r.warn); delete S.forms.recv[P.no]; return refresh();
       }).catch(function(e){ ok.disabled=false; toast(msg(e),true); });
     };
     bar.appendChild(sc); bar.appendChild(all); bar.appendChild(ok);
     c.appendChild(bar); c.appendChild(sum);
     // 改數量後要重新確認
-    c.addEventListener('input', function(){ if (ok.dataset.ok==='1') { ok.dataset.ok=''; ok.textContent='確認收貨'; sum.classList.add('hidden'); } });
+    c.addEventListener('input', function(e){ if (e.target && e.target.closest && e.target.closest('.signbox')) return; if (ok.dataset.ok==='1') { ok.dataset.ok=''; ok.textContent='確認收貨'; sum.classList.add('hidden'); } });
     v.appendChild(c);
   });
 }
@@ -1381,6 +1519,12 @@ function docCard(d, f){
   var t = table(['類型','品名','數量','單位成本','單價','序號','狀態','備註']);
   d.lines.forEach(function(l){ tr(t,[l.type, (S.itemMap[l.code]?S.itemMap[l.code].name:l.name)+'（'+l.code+'）', signed(l.qty), money(l.unitCost), l.price?money(l.price):'', l.sn, tag(l.status), l.note],[0,0,1,1,1,0,0,0]); });
   b.appendChild(el('div',{class:'scroll'},t));
+  (d.signs||[]).forEach(function(sg){
+    var sr = el('div',{class:'signrec'});
+    sr.appendChild(el('span',{},'✍️ '+sg.t+'　取貨員工：'+sg.picker+'　確認員工：'+sg.confirm+'　'));
+    if (sg.url) sr.appendChild(el('a',{href:sg.url,target:'_blank',rel:'noopener'},'查看簽名'));
+    b.appendChild(sr);
+  });
   if ((isMgr() || d.selfFix) && !d.voided && !(d.kind==='count' && d.status==='待核准')) {
     var bar = el('div',{class:'bar'});
     if (d.editable) {
@@ -1600,7 +1744,9 @@ function itemEditor(v, f){
     [['name','品名（品類在前、規格在後）'],['unit','單位'],['refCost','參考成本（未稅）','number'],['safety','安全庫存','number'],['supplier','主要供應商'],['note','備註']].forEach(function(fd){
       var inp = el('input',{placeholder:'', type: fd[2]||'text'}); inp.value = it[fd[0]]===undefined?'':it[fd[0]];
       inp.oninput=function(){ it[fd[0]] = inp.value; };
-      g.appendChild(wrap(fd[1], inp));
+      var wl = wrap(fd[1], inp);
+      if (fd[0]==='supplier') { inp.setAttribute('list','supList'); wl.appendChild(supDatalist()); }
+      g.appendChild(wl);
     });
     c.appendChild(g);
     showNew();
@@ -1823,7 +1969,7 @@ function vHome(v){
   sc.onclick=function(){ var f=document.getElementById('fab'); if (f) f.click(); };
   h.appendChild(sc);
   var t = el('div',{class:'tiles'});
-  [['count','盤點庫存'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['loc','儲位管理'],['items','商品管理']]
+  [['count','盤點庫存'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['loc','儲位管理'],['items','商品管理'],['sup','廠商名冊']]
     .concat(isMgr()?[['dashfull','庫存成本'],['docs','單據']]:[])
     .forEach(function(x){
       var b = el('button',{},x[1]);
