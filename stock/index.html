@@ -618,7 +618,7 @@ function googleLogin(cred){
 function loginDone(r){
   logging = false; document.getElementById('loginErr').textContent = '';
   S.token = r.token; S.user = r.user; pin=''; drawDots();
-  try{ localStorage.setItem('rdtk', JSON.stringify({token:r.token, user:r.user, exp: Date.now() + 9.5*3600*1000})); }catch(e){}
+  try{ localStorage.setItem('rdtk', JSON.stringify({token:r.token, user:r.user, exp: Date.now() + 89*86400*1000})); }catch(e){}
   if (r.init) { applyInit(r.init); start(true); } else start();
 }
 var logging = false;
@@ -629,6 +629,7 @@ function doLogin(){
   call('login',[pin, true]).then(loginDone).catch(function(e){ logging = false; pin=''; drawDots(); err.textContent = msg(e); });
 }
 function logout(){
+  try{ if (S.token && REMOTE) call('logout',[S.token]).catch(function(){}); }catch(e){}
   try{ sessionStorage.removeItem('rdtk'); localStorage.removeItem('rdtk'); }catch(e){}
   try{ if (REMOTE && window.google && google.accounts) google.accounts.id.disableAutoSelect(); }catch(e){}
   S.token=null; S.forms={}; document.getElementById('app').classList.add('hidden'); document.getElementById('login').classList.remove('hidden');
@@ -3438,9 +3439,9 @@ function toast(m, err){ var t=document.getElementById('toast'); t.textContent=m;
 
 /* 自動登入（同一分頁重新整理時） */
 (function(){
-  // 10 小時內再開網頁免重新登入；同時先喚醒伺服器
+  // 同一台裝置 90 天內再開網頁免重新登入；同時先喚醒伺服器
   var restored = false;
-  try{ var s = JSON.parse(localStorage.getItem('rdtk')||'null'); if (s && s.token && s.exp > Date.now() && !DEMO){ S.token=s.token; S.user=s.user; restored = true; start(); } }catch(e){}
+  try{ var s = JSON.parse(localStorage.getItem('rdtk')||'null'); if (s && s.token && s.exp > Date.now() && !DEMO){ S.token=s.token; S.user=s.user; restored = true; try{ s.exp = Date.now()+89*86400*1000; localStorage.setItem('rdtk', JSON.stringify(s)); }catch(e){} start(); } }catch(e){}
   if (!restored && !DEMO && (HAS_GAS || REMOTE)) call('ping', []).catch(function(){});
 })();
 
