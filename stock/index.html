@@ -520,14 +520,14 @@ var HAS_GAS = (typeof google !== 'undefined' && !!google.script);
 var REMOTE = !HAS_GAS && typeof RIDI_API === 'string' && RIDI_API.indexOf('https://') === 0;  // GitHub Pages 版
 var DEMO = !HAS_GAS && !REMOTE && (typeof Mock !== 'undefined');
 var VIEWS = [
-  ['dash','庫存成本'],['po','採購單'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['jobs','改裝工單'],['mfg','半成品製作'],['transfer','調撥他廠'],
-  ['dropship','廠商直寄'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理'],['loc','儲位管理'],['sup','供應商資料']
+  ['dash','總覽'],['po','採購單'],['receive','到貨點收'],['purchase','直接進貨'],['sale','銷貨出庫'],['jobs','改裝工單'],['mfg','半成品／委外'],['transfer','調撥他廠'],
+  ['dropship','廠商直寄客戶'],['count','盤點庫存'],['query','庫存查詢'],['docs','單據'],['items','商品管理'],['loc','儲位管理'],['sup','供應商資料']
 ];
 var NAV_GROUPS = [
   ['總覽',['dash']],
-  ['基本資料',['items','sup','loc']],
+  ['基本資料',['items','sup']],
   ['採購進貨',['po','receive','purchase','dropship']],
-  ['庫存作業',['transfer','count','query']],
+  ['庫存作業',['loc','transfer','count','query']],
   ['生產製造',['mfg','jobs']],
   ['銷貨出庫',['sale']],
   ['單據報表',['docs']]
@@ -1341,7 +1341,7 @@ function serialEditor(l, fromBranch){
 
 function vPurchase(v){
   docForm(v,'purchase',{
-    title:'採購入庫', action:'purchase', submit:'確認入庫', layout:'p4',
+    title:'直接進貨（無採購單）', action:'purchase', submit:'確認入庫', layout:'p4',
     head:[{key:'branch',label:'入庫廠別',type:'branch'},{key:'supplier',label:'廠商',ph:'例：瑞和'},{key:'refNo',label:'廠商出貨單號',ph:'選填'},{key:'free',label:'贈品／保固換新（不需單價）',type:'check',mgr:true}],
     cols:[{key:'price',label:'進價（未稅）'}], amountKey:'price', amountLabel:'進貨金額',
     defaultPrice:function(it, f){ return buyPrice(it, f); },
@@ -1881,7 +1881,7 @@ function vDocs(v){
   var c = card('單據查詢');
   var g = el('div',{class:'grid'});
   var ks = el('select');
-  [['','全部'],['po','採購單'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥'],['dropship','廠商直寄'],['count','盤點']].forEach(function(k){ ks.appendChild(el('option',{value:k[0]},k[1])); });
+  [['','全部'],['po','採購單'],['purchase','直接進貨'],['sale','銷貨出庫'],['transfer','調撥'],['dropship','廠商直寄客戶'],['count','盤點']].forEach(function(k){ ks.appendChild(el('option',{value:k[0]},k[1])); });
   ks.value=f.kind; ks.onchange=function(){ f.kind=ks.value; load(); };
   var q = el('input',{placeholder:'單號、料號、品名、廠商、客戶、序號'}); q.value=f.q;
   var t;
@@ -2434,8 +2434,8 @@ function vHome(v){
   sc.onclick=function(){ var f=document.getElementById('fab'); if (f) f.click(); };
   h.appendChild(sc);
   var t = el('div',{class:'tiles'});
-  [['jobs','改裝工單'],['count','盤點庫存'],['receive','到貨點收'],['purchase','採購入庫'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['mfg','半成品製作'],['loc','儲位管理'],['items','商品管理'],['sup','供應商資料']]
-    .concat(isMgr()?[['dashfull','庫存成本'],['docs','單據']]:[])
+  [['jobs','改裝工單'],['count','盤點庫存'],['receive','到貨點收'],['purchase','直接進貨'],['sale','銷貨出庫'],['transfer','調撥他廠'],['query','庫存查詢'],['mfg','半成品／委外'],['loc','儲位管理'],['items','商品管理'],['sup','供應商資料']]
+    .concat(isMgr()?[['dashfull','總覽'],['docs','單據']]:[])
     .forEach(function(x){
       var b = el('button',{},x[1]);
       b.onclick=function(){ go(x[0]==='dashfull' ? 'dash' : x[0]); };
@@ -2928,7 +2928,7 @@ function avgOf(code){ var x = stockOf(code); return x ? (Number(x.avg)||0) : ((S
 function vMfg(v){
   var tab = S.forms.mfgTab = S.forms.mfgTab || 'mfg';
   var top = el('div',{class:'pohead'});
-  var tt = el('div'); tt.appendChild(el('h1',{},'半成品製作'));
+  var tt = el('div'); tt.appendChild(el('h1',{},'半成品／委外加工'));
   tt.appendChild(el('div',{class:'rvsub'},'鋼捲送滾圓、鋼板切割沖壓、水桶焊接組裝。原料成本加上加工費，自動算出每個半成品的成本。'));
   top.appendChild(tt); v.appendChild(top);
   var nOS = (S.stock && S.stock.openOS || []).length;
