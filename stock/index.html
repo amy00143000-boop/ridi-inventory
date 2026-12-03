@@ -450,6 +450,24 @@ nav button.navsub{padding-left:36px;font-size:14px}
 nav button.navone{color:#1B2230;font-weight:800}
 .mfgq{width:96px;text-align:right}
 @media (max-width:700px){nav button.navg,nav button.navone{color:#FFD400}nav button.navg::after{color:#888}}
+
+/* 新增儲位：左填一句、右預覽（N2） */
+.locnew{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch;margin-top:8px}
+.locnewform{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.locnewprev{flex:2 1 480px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.locnewt{font-size:20px;font-weight:900;color:var(--navy)}
+.locbig{font-size:20px!important;font-weight:900}
+.loc2col{display:flex;gap:12px}.loc2col>label{flex:1;min-width:0}
+.locnewbtn{min-height:54px;font-size:17px}
+.locone{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.locone input{flex:1;min-width:140px}
+.locpv{display:grid;gap:6px;background:#F7F9FC;border:2px solid #D6DCE6;border-radius:14px;padding:12px;min-width:max-content}
+.locpv .lgl{display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.locpvc{background:#fff;border:2px solid #9DB3DA;border-radius:8px;padding:12px 4px;text-align:center;font-size:13px;font-weight:700;color:var(--navy)}
+.locpvc.old{background:#EEF1F6;border-color:#D6DCE6;color:#9AA4B5}
+.locpvft{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 0 0 70px}
+.locempty{background:#FFFBEA;border:2px solid var(--yellow);border-radius:12px;padding:12px 16px;font-weight:700;color:var(--navy);margin:6px 0}
+.locone input{padding:11px 12px;border:1px solid #C9D2E1;border-radius:10px;font-size:16px;background:#fff;color:var(--text)}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -2468,7 +2486,7 @@ function vLoc(v){
   c.appendChild(tabs);
 
   if (!f.tab) { c.appendChild(el('div',{class:'empty'},'尚未建立儲位，請主管新增')); v.appendChild(c); return; }
-  if (f.tab === '_add') { c.appendChild(locAddPanel(br, f)); v.appendChild(c); locUnbound(v, br); return; }
+  if (f.tab === '_add') { if (!bins.length) c.appendChild(el('div',{class:'locempty'},'這個倉庫還沒有儲位，先建立第一座貨架')); c.appendChild(locAddPanel(br, f)); v.appendChild(c); locUnbound(v, br); return; }
 
   var wrap = el('div',{class:'locwrap'});
   var gl = el('div',{class:'locgrid'});
@@ -2542,47 +2560,66 @@ function locSide(br, f, mgr){
   return sd;
 }
 function locAddPanel(br, f){
-  var box = el('div',{class:'locadd'});
-  var g = el('div',{class:'locgen'});
-  g.appendChild(el('b',{},'批次新增'));
-  var z = el('input',{placeholder:'A 或 電子區',maxlength:'6'}); z.value=f.zone; z.style.width='110px';
-  if (f.l1 === undefined) { f.l1=1; f.l2=3; f.g1=1; f.g2=5; }
-  var l1 = el('input',{type:'number',min:'1'}); l1.value=f.l1; var l2 = el('input',{type:'number',min:'1'}); l2.value=f.l2;
-  var c1 = el('input',{type:'number',min:'1'}); c1.value=f.g1; var c2 = el('input',{type:'number',min:'1'}); c2.value=f.g2;
-  [l1,l2,c1,c2].forEach(function(x){ x.style.width='64px'; });
-  var pv = el('span',{class:'hint',style:'margin:0'});
+  if (f.nl === undefined) { f.nl = 3; f.nc = 5; }
+  var have = {}; binsOf(br).forEach(function(b){ have[b.bin] = 1; });
+  var box = el('div',{class:'locnew'});
+  // 左：填一句話
+  var L = el('div',{class:'locnewform'});
+  L.appendChild(el('div',{class:'locnewt'},'新增一座貨架'));
+  L.appendChild(el('div',{class:'hint',style:'margin:0 0 6px'},'層由上往下數、格由左往右數'));
+  var z = el('input',{placeholder:'A 或 電子區',maxlength:'6',class:'locbig'}); z.value = f.zone || 'A';
+  var nl = el('input',{type:'number',min:'1',max:'20',class:'locbig'}); nl.value = f.nl;
+  var nc = el('input',{type:'number',min:'1',max:'30',class:'locbig'}); nc.value = f.nc;
+  function fld(t, i){ var w = el('label',{class:'f'}, t); w.appendChild(i); return w; }
+  L.appendChild(fld('區名（貨架上貼的大字）', z));
+  var two = el('div',{class:'loc2col'}); two.appendChild(fld('有幾層', nl)); two.appendChild(fld('每層幾格', nc)); L.appendChild(two);
+  var add = el('button',{class:'btn p locnewbtn'});
+  L.appendChild(add);
+  var hr = el('div',{class:'locone'});
+  hr.appendChild(el('b',{},'不在貨架上？'));
+  var one = el('input',{placeholder:'例：地板區、門口'});
+  var add1 = el('button',{class:'btn g s'},'新增');
+  hr.appendChild(one); hr.appendChild(add1); L.appendChild(hr);
+  box.appendChild(L);
+  // 右：即時預覽
+  var R = el('div',{class:'locnewprev'});
+  box.appendChild(R);
   function gen(){
-    f.zone=z.value.trim().toUpperCase(); f.l1=+l1.value; f.l2=+l2.value; f.g1=+c1.value; f.g2=+c2.value;
-    var out=[]; if (!f.zone || !(f.l1>0) || !(f.l2>=f.l1) || !(f.g1>0) || !(f.g2>=f.g1)) return out;
-    for (var l=f.l1;l<=f.l2;l++) for (var g=f.g1;g<=f.g2;g++) out.push(f.zone+'-'+l+'-'+g);
+    f.zone = z.value.trim().toUpperCase(); f.nl = Math.floor(+nl.value); f.nc = Math.floor(+nc.value);
+    var out = []; if (!f.zone || !(f.nl > 0) || !(f.nc > 0) || f.nl > 20 || f.nc > 30) return out;
+    for (var l = 1; l <= f.nl; l++) for (var g = 1; g <= f.nc; g++) out.push(f.zone+'-'+l+'-'+g);
     return out;
   }
-  function prev(){ var o=gen(); pv.textContent = o.length ? '共 '+o.length+' 格（'+zlabel(f.zone)+' '+(f.l2-f.l1+1)+' 層 × 每層 '+(f.g2-f.g1+1)+' 格）：'+o[0]+(o.length>1?' … '+o[o.length-1]:'') : '請填寫區、層、格'; }
-  [z,l1,l2,c1,c2].forEach(function(x){ x.oninput=prev; });
-  var add = el('button',{class:'btn p s'},'新增');
-  add.onclick=function(){
-    var o=gen(); if(!o.length){ toast('請填寫區、層、格',true); return; }
-    add.disabled=true;
-    api('saveLocs',{branch:br, bins:o.map(function(b){return {bin:b};})}).then(function(r){ S.locs=r.locs; f.tab=f.zone; toast('新增 '+r.added+' 格'+(r.skipped?'，已存在略過 '+r.skipped+' 格':'')); render(); })
-      .catch(function(e){ add.disabled=false; toast(msg(e),true); });
+  function draw(){
+    var o = gen(), nw = o.filter(function(x){ return !have[x]; }).length;
+    add.textContent = o.length ? (nw ? '建立這座貨架（新增 '+nw+' 格）' : '這些格子都已經建立了') : '請填區名、層數、格數';
+    add.disabled = !nw;
+    R.innerHTML = '';
+    R.appendChild(el('div',{class:'locnewt'}, '預覽：'+(f.zone ? zlabel(f.zone)+'貨架' : '貨架')));
+    R.appendChild(el('div',{class:'hint',style:'margin:0 0 8px'},'建立後每一格會有自己的標籤'+(o.length && nw < o.length ? '；灰色是已經有的格子' : '')));
+    if (!o.length) { R.appendChild(el('div',{class:'empty'},'填好左邊就會畫出貨架')); return; }
+    var gw = el('div',{class:'locpv',style:'grid-template-columns:64px repeat('+f.nc+',minmax(56px,1fr))'});
+    for (var l = 1; l <= f.nl; l++) {
+      gw.appendChild(el('div',{class:'lgl'},'第 '+l+' 層'));
+      for (var g = 1; g <= f.nc; g++) { var k = f.zone+'-'+l+'-'+g; gw.appendChild(el('div',{class:'locpvc'+(have[k]?' old':'')}, k)); }
+    }
+    R.appendChild(el('div',{class:'scroll'}, gw));
+    var ft = el('div',{class:'locpvft'}); ft.appendChild(el('span',{},'← 第 1 格（左）')); ft.appendChild(el('span',{},'（右）第 '+f.nc+' 格 →')); R.appendChild(ft);
+    var ex = el('div',{style:'margin-top:8px;font-size:15px;color:var(--muted)'}); ex.innerHTML = '例：<b style="color:var(--navy)">'+f.zone+'-'+Math.min(2,f.nl)+'-1</b> ＝ '+zlabel(f.zone)+' 第 '+Math.min(2,f.nl)+' 層 第 1 格';
+    R.appendChild(ex);
+  }
+  [z, nl, nc].forEach(function(x){ x.oninput = draw; });
+  add.onclick = function(){
+    var o = gen().filter(function(x){ return !have[x]; }); if (!o.length) return;
+    add.disabled = true;
+    api('saveLocs',{branch:br, bins:o.map(function(b){ return {bin:b}; })}).then(function(r){ S.locs = r.locs; f.tab = f.zone; toast('已建立 '+r.added+' 格'+(r.skipped?'，已存在略過 '+r.skipped+' 格':'')); render(); })
+      .catch(function(e){ add.disabled = false; toast(msg(e), true); });
   };
-  g.appendChild(el('span',{},'區名')); g.appendChild(z);
-  g.appendChild(el('span',{},'第')); g.appendChild(l1); g.appendChild(el('span',{},'到')); g.appendChild(l2); g.appendChild(el('span',{},'層，每層第'));
-  g.appendChild(c1); g.appendChild(el('span',{},'到')); g.appendChild(c2); g.appendChild(el('span',{},'格'));
-  g.appendChild(add); g.appendChild(pv);
-  box.appendChild(g); prev();
-  var g2 = el('div',{class:'locgen'});
-  g2.appendChild(el('b',{},'單格新增'));
-  var one = el('input',{placeholder:'例：B-2-3 或 地板區'}); one.style.width='170px';
-  var note = el('input',{placeholder:'說明（選填）'}); note.style.width='170px';
-  var add1 = el('button',{class:'btn g s'},'新增');
-  add1.onclick=function(){
-    if(!one.value.trim()){ toast('請輸入儲位代碼',true); return; }
-    api('saveLocs',{branch:br, bins:[{bin:one.value, note:note.value}]}).then(function(r){ S.locs=r.locs; toast(r.added?'已新增':'此儲位已存在'); render(); }).catch(function(e){ toast(msg(e),true); });
+  add1.onclick = function(){
+    if (!one.value.trim()) { toast('請輸入位置名稱', true); return; }
+    api('saveLocs',{branch:br, bins:[{bin:one.value}]}).then(function(r){ S.locs = r.locs; toast(r.added?'已新增':'此儲位已存在'); render(); }).catch(function(e){ toast(msg(e), true); });
   };
-  g2.appendChild(one); g2.appendChild(note); g2.appendChild(add1);
-  box.appendChild(g2);
-  box.appendChild(el('div',{class:'hint'},'儲位代碼格式：區-層-格，例如 A-2-1 是 A 區第 2 層第 1 格，電子區-1-3 是電子區第 1 層第 3 格（層由上往下數，格由左往右數）。不是貨架的位置（地板區、門口）用單格新增，會放在「其他儲位」。'));
+  draw();
   return box;
 }
 function locUnbound(v, br){
